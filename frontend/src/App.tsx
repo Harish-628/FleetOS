@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { SyncStatusBadge } from './components/SyncStatusBadge';
 import { CockpitHeader } from './components/CockpitHeader';
 import { DriverDashboard } from './features/driver/DriverDashboard';
 import { AdminPortal } from './features/admin/AdminPortal';
@@ -45,10 +44,7 @@ export function AppContent() {
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 flex flex-col pb-safe transition-colors duration-150">
-      {/* 1. Persistent Top Sync Status Badge */}
-      <SyncStatusBadge />
-
-      {/* 2. Cockpit Header with Duty Status & Role Actions */}
+      {/* 1. Cockpit Header with Duty Status, Sync State & Role Actions */}
       <CockpitHeader
         currentView={sessionRole}
         onSignOut={sessionRole ? handleSignOut : undefined}

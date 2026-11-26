@@ -406,103 +406,148 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
     if (onLogout) onLogout();
   };
 
-  return (
-    <div className="flex flex-col min-h-dvh">
-      {/* 5-Day Upcoming Tour Notification Banner */}
-      <AdvanceTourNotificationBanner />
-
-      <div className="max-w-md mx-auto p-4 space-y-4 pb-28 md:pb-8 w-full">
-        {/* Driver Account & Quick Actions Bar */}
-        <div className="p-3 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg flex items-center justify-between text-xs font-mono shadow-xs">
-          <div className="flex items-center space-x-2.5 min-w-0">
-            <div className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${
-              isOwner ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800' : 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
-            }`}>
-              {isOwner ? <Crown className="w-4 h-4" /> : <UserIcon className="w-4 h-4" />}
-            </div>
-            <div className="min-w-0">
-              <div className="font-bold text-slate-900 dark:text-zinc-50 truncate">{driverSession.full_name}</div>
-              <div className={`text-[10px] font-semibold flex items-center space-x-1 ${
-                isOwner ? 'text-teal-700 dark:text-teal-400' : 'text-blue-600 dark:text-blue-400'
-              }`}>
-                <span>{isOwner ? t.ownerDriverBadge : t.hiredDriverBadge}</span>
-              </div>
-            </div>
+  const renderSidebarContent = () => (
+    <div className="space-y-4">
+      {/* Driver Account & Quick Actions Bar */}
+      <div className="p-3.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl flex items-center justify-between text-xs font-mono shadow-xs">
+        <div className="flex items-center space-x-2.5 min-w-0">
+          <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+            isOwner ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700' : 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
+          }`}>
+            {isOwner ? <Crown className="w-4 h-4 text-amber-500" /> : <UserIcon className="w-4 h-4" />}
           </div>
-
-          <div className="flex items-center space-x-1.5 shrink-0">
-            <button
-              onClick={() => {
-                triggerDriverHaptic([30]);
-                setIsMonthCalendarOpen(true);
-              }}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 transition flex items-center space-x-1"
-              title={t.fullMonthCalendarTitle}
-            >
-              <CalendarDays className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-              <span className="hidden sm:inline text-[11px] font-bold">Tamil Cal</span>
-            </button>
-            <button
-              onClick={handleDriverLogout}
-              className="min-h-[38px] min-w-[38px] p-2 rounded-md bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-900/50 transition flex items-center justify-center"
-              title={t.driverLogoutBtn}
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+          <div className="min-w-0">
+            <div className="font-bold text-slate-900 dark:text-zinc-50 truncate text-sm">{driverSession.full_name}</div>
+            <div className={`text-[10px] font-semibold flex items-center space-x-1 ${
+              isOwner ? 'text-amber-700 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400'
+            }`}>
+              <span>{isOwner ? t.ownerDriverBadge : t.hiredDriverBadge}</span>
+            </div>
           </div>
         </div>
 
-        {/* Vehicle Telemetry & Duty Banner */}
-        <div className="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3 mb-3">
-            <div className="flex items-center space-x-2">
-              <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400" />
-              <span className="text-xs font-bold text-teal-700 dark:text-teal-400 tracking-wider uppercase font-mono">
-                SHIFT ACTIVE • TN37AW6052
-              </span>
-            </div>
-            <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">23-Seater Executive</span>
+        <div className="flex items-center space-x-1.5 shrink-0">
+          <button
+            onClick={() => {
+              triggerDriverHaptic([30]);
+              setIsMonthCalendarOpen(true);
+            }}
+            className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 transition flex items-center space-x-1 cursor-pointer"
+            title={t.fullMonthCalendarTitle}
+          >
+            <CalendarDays className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            <span className="text-[11px] font-bold">Tamil Cal</span>
+          </button>
+          <button
+            onClick={handleDriverLogout}
+            className="min-h-[36px] min-w-[36px] p-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-900/50 transition flex items-center justify-center cursor-pointer"
+            title={t.driverLogoutBtn}
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Vehicle Telemetry & Duty Banner */}
+      <div className="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs space-y-3">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 pb-3">
+          <div className="flex items-center space-x-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase font-mono">
+              SHIFT ACTIVE • TN37AW6052
+            </span>
           </div>
+          <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">23-Seater Executive</span>
+        </div>
 
         {activeTrip ? (
-          <div>
-            <div className="text-xs uppercase font-mono text-slate-500 dark:text-zinc-400 tracking-wider">{t.activeTripLabel}</div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-50 tracking-tight">{activeTrip.customer_name}</h2>
-            <div className="flex items-center space-x-1.5 text-xs text-teal-700 dark:text-teal-400 mt-1 font-medium">
-              <MapPin className="w-3.5 h-3.5" />
-              <span>{activeTrip.destination}</span>
+          <div className="space-y-3">
+            <div>
+              <div className="text-[11px] uppercase font-mono text-slate-500 dark:text-zinc-400 tracking-wider">{t.activeTripLabel}</div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-50 tracking-tight">{activeTrip.customer_name}</h2>
+              <div className="flex items-center space-x-1.5 text-xs text-amber-700 dark:text-amber-400 mt-0.5 font-medium">
+                <MapPin className="w-3.5 h-3.5" />
+                <span>{activeTrip.destination}</span>
+              </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-200 dark:border-zinc-800 text-center font-mono">
-              <div className="p-2 rounded-md bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800 text-center font-mono">
+              <div className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                 <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase">Start Odo</div>
-                <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">{activeTrip.start_km.toLocaleString()} KM</div>
+                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">{activeTrip.start_km.toLocaleString()} KM</div>
               </div>
-              <div className="p-2 rounded-md bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+              <div className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                 <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase">Diesel Bills</div>
-                <div className="text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">{fuelReceipts.length} Logged</div>
+                <div className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">{fuelReceipts.length} Logged</div>
               </div>
-              <div className="p-2 rounded-md bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+              <div className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                 <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase">Fuel Total</div>
-                <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
+                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
                   ₹{fuelReceipts.reduce((sum, r) => sum + r.amount_inr, 0).toLocaleString()}
                 </div>
               </div>
             </div>
           </div>
         ) : (
-          <div className="py-2 text-center">
-            <div className="inline-flex p-2.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 mb-2">
-              <Navigation className="w-5 h-5 text-teal-700 dark:text-teal-400" />
+          <div className="py-4 text-center space-y-2">
+            <div className="inline-flex p-3 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">
+              <Navigation className="w-6 h-6 text-amber-600 dark:text-amber-400" />
             </div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">No Active Trip in Progress</h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{t.startTripSubheading}</p>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">{t.startTripSubheading}</p>
           </div>
         )}
       </div>
 
-      {/* 3-PHASE DRIVER WORKFLOW ACCORDIONS */}
-      <div className="space-y-3">
+      {/* Logged Fuel Receipts Vault Sidebar Preview (if any) */}
+      {fuelReceipts.length > 0 && (
+        <div className="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs space-y-3">
+          <div className="flex items-center justify-between text-xs font-mono">
+            <span className="font-semibold uppercase text-slate-700 dark:text-zinc-300 flex items-center space-x-1.5">
+              <Receipt className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <span>{t.loggedReceiptsTitle}</span>
+            </span>
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+              {fuelReceipts.length}
+            </span>
+          </div>
+          <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+            {fuelReceipts.map((r) => (
+              <div
+                key={r.client_event_id}
+                className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono"
+              >
+                <div className="flex items-center space-x-2">
+                  <span className="text-slate-900 dark:text-zinc-100 font-bold tabular-nums">
+                    ₹{r.amount_inr.toLocaleString()}
+                  </span>
+                  {r.liters && (
+                    <span className="text-slate-500 dark:text-zinc-400 tabular-nums">({r.liters} L)</span>
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-400 tabular-nums">
+                  {new Date(r.recorded_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col min-h-dvh">
+      {/* 5-Day Upcoming Tour Notification Banner */}
+      <AdvanceTourNotificationBanner />
+
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 pb-28 md:pb-12 w-full">
+        {/* Responsive Desktop 2-Column Grid / Mobile Single Column */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Main Flight Deck: 3-Phase Driver Workflow (8 cols on desktop) */}
+          <div className="lg:col-span-8 space-y-4 order-2 lg:order-1">
+            {/* 3-PHASE DRIVER WORKFLOW ACCORDIONS */}
+            <div className="space-y-4">
         {/* PHASE 1: START TRIP & SLOT PICKER */}
         <div id="driver-phase-1" className={`rounded-lg border overflow-hidden transition ${activeWorkflowStep === 1 ? 'border-teal-600 dark:border-teal-500 shadow-xs' : 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'}`}>
           <button
@@ -652,23 +697,25 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
                       </div>
                     )}
 
-                    <VoiceInputField
-                      label={t.customerNameLabel}
-                      icon="👤"
-                      value={customerName}
-                      onChange={setCustomerName}
-                      placeholder={t.customerNamePlaceholder}
-                      required
-                    />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <VoiceInputField
+                        label={t.customerNameLabel}
+                        icon="👤"
+                        value={customerName}
+                        onChange={setCustomerName}
+                        placeholder={t.customerNamePlaceholder}
+                        required
+                      />
 
-                    <VoiceInputField
-                      label={t.destinationLabel}
-                      icon="📍"
-                      value={destination}
-                      onChange={setDestination}
-                      placeholder={t.destinationPlaceholder}
-                      required
-                    />
+                      <VoiceInputField
+                        label={t.destinationLabel}
+                        icon="📍"
+                        value={destination}
+                        onChange={setDestination}
+                        placeholder={t.destinationPlaceholder}
+                        required
+                      />
+                    </div>
 
                     <VoiceInputField
                       label={t.startKmLabel}
@@ -790,29 +837,31 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
                   </div>
 
                   {/* Voice Input for Fuel Amount & Liters */}
-                  <VoiceInputField
-                    label={t.fuelAmountLabel}
-                    icon="⛽"
-                    value={fuelAmount}
-                    onChange={setFuelAmount}
-                    type="number"
-                    placeholder={t.fuelAmountPlaceholder}
-                    quickAddChips={[500, 1000, 2000, 3000, 5000]}
-                    required
-                    fontMono
-                  />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <VoiceInputField
+                      label={t.fuelAmountLabel}
+                      icon="⛽"
+                      value={fuelAmount}
+                      onChange={setFuelAmount}
+                      type="number"
+                      placeholder={t.fuelAmountPlaceholder}
+                      quickAddChips={[500, 1000, 2000, 3000, 5000]}
+                      required
+                      fontMono
+                    />
 
-                  <VoiceInputField
-                    label={t.fuelLitersLabel}
-                    icon="🛢️"
-                    value={fuelLiters}
-                    onChange={setFuelLiters}
-                    type="number"
-                    step="0.01"
-                    placeholder={t.fuelLitersPlaceholder}
-                    quickAddChips={[20, 30, 40, 50, 60]}
-                    fontMono
-                  />
+                    <VoiceInputField
+                      label={t.fuelLitersLabel}
+                      icon="🛢️"
+                      value={fuelLiters}
+                      onChange={setFuelLiters}
+                      type="number"
+                      step="0.01"
+                      placeholder={t.fuelLitersPlaceholder}
+                      quickAddChips={[20, 30, 40, 50, 60]}
+                      fontMono
+                    />
+                  </div>
 
                   <button
                     type="submit"
@@ -1028,7 +1077,14 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
           )}
         </div>
       </div>
-      </div>
+    </div>
+
+    {/* Right Telemetry HUD & Status Sidebar (4 cols on desktop, sticky) */}
+    <div className="lg:col-span-4 space-y-4 order-1 lg:order-2 lg:sticky lg:top-20">
+      {renderSidebarContent()}
+    </div>
+  </div>
+</div>
 
       {/* MOBILE STICKY BOTTOM NAVIGATION BAR (md:hidden) */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-zinc-900/95 border-t border-slate-200 dark:border-zinc-800 pb-safe md:hidden shadow-lg backdrop-blur-xs">
