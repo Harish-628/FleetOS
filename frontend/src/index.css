@@ -4,9 +4,18 @@
 
 @layer base {
   :root {
-    --font-headline: 'Outfit', 'Plus Jakarta Sans', -apple-system, sans-serif;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-headline: 'Cormorant Garamond', Georgia, serif;
     --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif;
     --font-telemetry: 'JetBrains Mono', monospace;
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  .font-sans {
+    font-family: var(--font-body);
   }
 
   body {
@@ -198,4 +207,46 @@
 
 .animate-shake {
   animation: shake-anim 0.35s ease-in-out;
+}
+
+/* Luxury Editorial Showcase Utilities ("Limestone & Smoked Obsidian") */
+@keyframes stroke-draw {
+  0% {
+    stroke-dashoffset: 400;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-stroke-draw {
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: stroke-draw 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes editorial-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-editorial-reveal {
+  animation: editorial-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Hairline borders */
+.border-hairline-light {
+  border-color: rgba(17, 17, 16, 0.10);
+}
+
+.border-hairline-dark {
+  border-color: rgba(249, 247, 242, 0.12);
 }
