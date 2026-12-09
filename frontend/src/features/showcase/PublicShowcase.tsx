@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { LaunchRevealIntro } from './components/LaunchRevealIntro';
 import { ShowcaseNavbar } from './components/ShowcaseNavbar';
 import { ShowcaseHero } from './components/ShowcaseHero';
+import { CoachGallerySection } from './components/CoachGallerySection';
 import { CoachBlueprintSection } from './components/CoachBlueprintSection';
 import { SignatureCircuitsSection } from './components/SignatureCircuitsSection';
 import { OwnerChauffeurSection } from './components/OwnerChauffeurSection';
+import { TrustAndTestimonialsSection } from './components/TrustAndTestimonialsSection';
 import { CharterConciergeDrawer } from './components/CharterConciergeDrawer';
 import { MobileActionBar } from './components/MobileActionBar';
 import { ShowcaseFooter } from './components/ShowcaseFooter';
@@ -74,26 +76,38 @@ export const PublicShowcase: React.FC<PublicShowcaseProps> = ({
       />
 
       <main className="flex-1 flex flex-col">
-        {/* 3. Hero Section (Smoked Obsidian #111110 with 1px Hairlines) */}
+        {/* 3. Hero Section (Smoked Obsidian #111110 with Featured Coach Photography) */}
         <ShowcaseHero
           lang={lang}
           onOpenConcierge={handleOpenGeneralConcierge}
         />
 
-        {/* 4. The 23-Seater Coach & Luggage Blueprint Section (Warm Alabaster #F9F7F2) */}
+        {/* 4. Visual Coach Photo Gallery (Exterior, 23 Push-Back Cabin, Luggage Bay) */}
+        <CoachGallerySection
+          lang={lang}
+          onOpenConcierge={handleOpenGeneralConcierge}
+        />
+
+        {/* 5. The 23-Seater Coach & Luggage Blueprint Section (Warm Alabaster #F9F7F2) */}
         <CoachBlueprintSection
           lang={lang}
           onOpenConcierge={handleOpenGeneralConcierge}
         />
 
-        {/* 5. Curated South India Signature Circuits (Smoked Obsidian #111110) */}
+        {/* 6. Curated South India Signature Circuits (Smoked Obsidian #111110) */}
         <SignatureCircuitsSection
           lang={lang}
           onSelectCircuit={handleSelectCircuit}
         />
 
-        {/* 6. The Owner-Chauffeur Promise (Trust & Heritage Section) */}
+        {/* 7. The Owner-Chauffeur Promise (Trust & Heritage Section) */}
         <OwnerChauffeurSection
+          lang={lang}
+          onOpenConcierge={handleOpenGeneralConcierge}
+        />
+
+        {/* 8. 3-Step Booking Process & Verified Family Testimonials */}
+        <TrustAndTestimonialsSection
           lang={lang}
           onOpenConcierge={handleOpenGeneralConcierge}
         />

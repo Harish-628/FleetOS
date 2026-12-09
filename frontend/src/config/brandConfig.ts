@@ -229,3 +229,95 @@ export const QUICK_DESTINATIONS = {
   ta: ['மூணார் - கேரளா', 'திருப்பதி', 'சபரிமலை', 'ராமேஸ்வரம் - மதுரை', 'ஊட்டி / கொடைக்கானல்', 'திருமண விசேஷம்'],
   en: ['Munnar - Kerala', 'Tirupati', 'Sabarimala', 'Rameswaram - Madurai', 'Ooty / Kodaikanal', 'Wedding Event'],
 };
+
+export interface CoachGalleryItem {
+  id: string;
+  imageUrl: string;
+  badgeEn: string;
+  badgeTa: string;
+  titleEn: string;
+  titleTa: string;
+  captionEn: string;
+  captionTa: string;
+}
+
+export const COACH_GALLERY: CoachGalleryItem[] = [
+  {
+    id: 'exterior',
+    imageUrl: '/images/coach-exterior.jpg',
+    badgeEn: 'EXTERIOR • GHATS READY',
+    badgeTa: 'வெளிப்புறத் தோற்றம்',
+    titleEn: 'Commanding Highway & Hill Presence',
+    titleTa: 'மலைப்பாதை & நெடுஞ்சாலைக்கு ஏற்ற கம்பீரத் தோற்றம்',
+    captionEn: 'Built for smooth, stable climbs across Munnar, Valparai, Kolli Hills, and long South India highways.',
+    captionTa: 'மூணார், வால்பாறை, கொல்லிமலை போன்ற மலைப்பாதைகளிலும் குலுங்காமல் சீராகச் செல்லும் உறுதியான வடிவமைப்பு.',
+  },
+  {
+    id: 'interior',
+    imageUrl: '/images/coach-interior.jpg',
+    badgeEn: '23 PUSH-BACK SEATS',
+    badgeTa: '23 புஷ்-பேக் இருக்கைகள்',
+    titleEn: 'Plush Executive Cabin & Wide Aisle',
+    titleTa: 'விசாலமான நடைபாதை & சாய்ந்து அமரும் ஏசி இருக்கைகள்',
+    captionEn: '135° deep push-back cushioning, chilled dual-zone AC, and spotless sanitized interiors for zero-fatigue travel.',
+    captionTa: '135° சாயும் மென்மையான இருக்கைகள், குளிர்ந்த ஏசி மற்றும் பெரியவர்கள் எளிதாக நடக்க அகலமான நடைபாதை.',
+  },
+  {
+    id: 'luggage',
+    imageUrl: '/images/coach-luggage.jpg',
+    badgeEn: 'DEDICATED LUGGAGE BAYS',
+    badgeTa: 'தனி லக்கேஜ் அறை',
+    titleEn: '25+ Trolleys Capacity • Zero Cabin Clutter',
+    titleTa: '25+ பெரிய பைகள் வைக்கும் தனி பின்புற அறை',
+    captionEn: 'Deep weather-sealed rear luggage hold plus full-span overhead racks keep the walking aisle 100% clear.',
+    captionTa: 'திருமணப் பெட்டிகள், இருமுடி மற்றும் டிராலி பைகளை பாதுகாப்பாக வைக்க விசாலமான பின்புற மற்றும் மேல்புற அறைகள்.',
+  },
+];
+
+export interface TestimonialItem {
+  id: string;
+  nameEn: string;
+  nameTa: string;
+  locationEn: string;
+  locationTa: string;
+  tripEn: string;
+  tripTa: string;
+  quoteEn: string;
+  quoteTa: string;
+}
+
+export const PASSENGER_TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 't1',
+    nameEn: 'Subramanian & Family',
+    nameTa: 'சுப்பிரமணியன் & குடும்பத்தினர்',
+    locationEn: 'Namakkal',
+    locationTa: 'நாமக்கல்',
+    tripEn: '5-Day Munnar & Alleppey Tour',
+    tripTa: '5 நாள் மூணார் - ஆலப்புழா சுற்றுலா',
+    quoteEn: 'We traveled with 6 senior citizens and 4 kids. The push-back seats and smooth ghat driving made everyone comfortable. Zero hidden charges at the end.',
+    quoteTa: '6 பெரியவர்கள் மற்றும் 4 குழந்தைகளுடன் பயணம் செய்தோம். மலைப்பாதையில் மிக மெதுவாகவும் பாதுகாப்பாகவும் ஓட்டினார்கள். சொன்ன கட்டணத்தைத் தவிர ஒரு ரூபாய் கூட அதிகம் கேட்கவில்லை.',
+  },
+  {
+    id: 't2',
+    nameEn: 'Karthikeyan P.',
+    nameTa: 'கார்த்திகேயன்',
+    locationEn: 'Tiruchengode',
+    locationTa: 'திருச்செங்கோடு',
+    tripEn: '4-Day Tirupati & Kalahasti Yatra',
+    tripTa: '4 நாள் திருப்பதி ஆன்மீக யாத்திரை',
+    quoteEn: 'The coach arrived 20 minutes early, spotless and chilled. All 22 of our bags fit easily in the rear luggage hold so the inside aisle stayed completely open.',
+    quoteTa: 'சொன்ன நேரத்திற்கு 20 நிமிடம் முன்பே சுத்தமான ஏசி பஸ் வந்துவிட்டது. எங்கள் 22 பைகளையும் பின்புற அறையில் வைத்துவிட்டதால் உள்ளே கால் நீட்டி நிம்மதியாக பயணித்தோம்.',
+  },
+  {
+    id: 't3',
+    nameEn: 'Lakshmi Narayanan',
+    nameTa: 'லட்சுமி நாராயணன்',
+    locationEn: 'Erode / Salem',
+    locationTa: 'ஈரோடு / சேலம்',
+    tripEn: '2-Day Wedding Guest Charter',
+    tripTa: '2 நாள் திருமண விசேஷப் பயணம்',
+    quoteEn: 'Our relatives kept praising the clean interior and courteous owner-driver. Booking on WhatsApp took less than 5 minutes.',
+    quoteTa: 'உறவினர்கள் அனைவரும் பஸ் சுத்தத்தையும் ஓட்டுநரின் மரியாதையான பேச்சையும் பாராட்டினார்கள். வாட்ஸ்அப்பிலேயே 5 நிமிடத்தில் முன்பதிவு முடிந்தது.',
+  },
+];

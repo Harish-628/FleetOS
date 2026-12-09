@@ -57,10 +57,16 @@ export const ShowcaseNavbar: React.FC<ShowcaseNavbarProps> = ({
         {/* Desktop Anchor Links */}
         <nav className="hidden md:flex items-center space-x-8 text-xs font-sans font-medium tracking-wide text-[#F9F7F2]/80">
           <a
+            href="#coach-gallery"
+            className="hover:text-[#A68246] transition-colors py-1"
+          >
+            {lang === 'ta' ? 'பஸ் படங்கள்' : 'Gallery'}
+          </a>
+          <a
             href="#the-coach"
             className="hover:text-[#A68246] transition-colors py-1"
           >
-            {lang === 'ta' ? 'சொகுசு வாகனம்' : 'The Coach'}
+            {lang === 'ta' ? 'சொகுசு வசதிகள்' : 'The Coach'}
           </a>
           <a
             href="#signature-circuits"
