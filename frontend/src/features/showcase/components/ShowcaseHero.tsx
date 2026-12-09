@@ -109,7 +109,7 @@ const EXPERIENCE_WORLDS: ExperienceWorld[] = [
     tagEn: 'EXPERIENCE 04 — PRIVATE CHARTER',
     tagTa: 'அனுபவம் 04 — திருமணம் & விசேஷம்',
     titleEn: 'Smoked Obsidian',
-    titleTa: 'கருடா விஐபி சேவை',
+    titleTa: 'வினோத் விஐபி சேவை',
     italicEn: 'Timeless arrival for weddings & retreats.',
     italicTa: 'திருமண விசேஷம் மற்றும் குழு பயணத்திற்கு முதல் தேர்வு.',
     descEn:
@@ -149,8 +149,8 @@ export const ShowcaseHero: React.FC<ShowcaseHeroProps> = ({
 
   const whatsappUrl = `https://wa.me/${BRAND_CONFIG.conciergeWhatsApp}?text=${encodeURIComponent(
     lang === 'ta'
-      ? `வணக்கம்! கருடா டிராவல்ஸ் (${BRAND_CONFIG.registrationNumber}) - ${current.titleTa} (${selectedDays}) பயணத்திற்கு வாடகை விபரம் தேவை.`
-      : `Hello Garuda Travels! I would like a charter quote for "${current.titleEn}" (${selectedDays}) on the 23-Seater Coach (${BRAND_CONFIG.registrationNumber}).`
+      ? `வணக்கம்! வினோத் டிராவல்ஸ் (${BRAND_CONFIG.registrationNumber}) - ${current.titleTa} (${selectedDays}) பயணத்திற்கு வாடகை விபரம் தேவை.`
+      : `Hello Vinoth Travels! I would like a charter quote for "${current.titleEn}" (${selectedDays}) on the 23-Seater Coach (${BRAND_CONFIG.registrationNumber}).`
   )}`;
 
   return (

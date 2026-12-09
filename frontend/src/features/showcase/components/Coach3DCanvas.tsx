@@ -502,7 +502,7 @@ export const Coach3DCanvas: React.FC<Coach3DCanvasProps> = ({
       <div className={`relative flex items-center justify-center ${className}`}>
         <img
           src="/images/coach-exterior.jpg"
-          alt="Garuda Travels 23-Seater Executive Coach"
+          alt="Vinoth Travels 23-Seater Executive Coach"
           className="w-full h-full object-contain rounded-lg"
         />
       </div>

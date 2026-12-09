@@ -23,7 +23,7 @@ export const GarudaMonogram: React.FC<GarudaMonogramProps> = ({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`${className} shrink-0 select-none`}
-      aria-label="Garuda Travels Wing Crest"
+      aria-label="Vinoth Travels Wing Crest"
     >
       {/* Outer Geometric Diamond Guide (Fine Hairline) */}
       <polygon

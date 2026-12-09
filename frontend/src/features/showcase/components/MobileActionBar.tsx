@@ -1,5 +1,5 @@
 import React from 'react';
-import { downloadGarudaVCard } from '../utils/vcardHelper';
+import { downloadBrandVCard } from '../utils/vcardHelper';
 import { ArrowUpRight, UserPlus, Phone, MessageCircle } from 'lucide-react';
 import { BRAND_CONFIG } from '../../../config/brandConfig';
 
@@ -14,8 +14,8 @@ export const MobileActionBar: React.FC<MobileActionBarProps> = ({
 }) => {
   const whatsappUrl = `https://wa.me/${BRAND_CONFIG.conciergeWhatsApp}?text=${encodeURIComponent(
     lang === 'ta'
-      ? `வணக்கம்! கருடா டிராவல்ஸ் 23 நபர் ஏசி பஸ் (${BRAND_CONFIG.registrationNumber}) வாடகை விபரம் தேவை.`
-      : `Hello Garuda Travels! I would like to inquire about booking the 23-Seater Coach (${BRAND_CONFIG.registrationNumber}).`
+      ? `வணக்கம்! வினோத் டிராவல்ஸ் 23 நபர் ஏசி பஸ் (${BRAND_CONFIG.registrationNumber}) வாடகை விபரம் தேவை.`
+      : `Hello Vinoth Travels! I would like to inquire about booking the 23-Seater Coach (${BRAND_CONFIG.registrationNumber}).`
   )}`;
 
   return (
@@ -53,7 +53,7 @@ export const MobileActionBar: React.FC<MobileActionBarProps> = ({
 
         {/* Action 4: Save Contact (.vcf) */}
         <button
-          onClick={downloadGarudaVCard}
+          onClick={downloadBrandVCard}
           className="h-11 w-11 rounded border border-[rgba(249,247,242,0.22)] bg-[#1A1917] active:bg-[#252422] text-[#A68246] flex items-center justify-center shrink-0 transition"
           title={lang === 'ta' ? 'எண் சேமிக்க (.vcf)' : 'Save Contact Card (.vcf)'}
           aria-label={lang === 'ta' ? 'எண் சேமிக்க' : 'Save Contact'}

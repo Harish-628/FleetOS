@@ -68,7 +68,7 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
     };
 
     const messageLines = [
-      `*GARUDA TRAVELS VIP CHARTER INQUIRY*`,
+      `*VINOTH TRAVELS VIP CHARTER INQUIRY*`,
       `*Reference Code:* #${refCode}`,
       `*Vehicle:* ${BRAND_CONFIG.vehicleClass} (${BRAND_CONFIG.registrationNumber})`,
       `-----------------------------`,
@@ -82,7 +82,7 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
       `*Group Size:* ${groupSize} Passengers (Max 23)`,
       notes ? `*Special Notes:* ${notes}` : '',
       `-----------------------------`,
-      `_Sent via Garuda Travels Online Concierge (${BRAND_CONFIG.baseHubs})_`,
+      `_Sent via Vinoth Travels Online Concierge (${BRAND_CONFIG.baseHubs})_`,
     ].filter(Boolean);
 
     const fullMessage = messageLines.join('\n');
@@ -95,7 +95,7 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
   const handleCopySummary = () => {
     if (!submittedRefCode) return;
     const textToCopy = [
-      `Garuda Travels Charter Booking Reference: #${submittedRefCode}`,
+      `Vinoth Travels Charter Booking Reference: #${submittedRefCode}`,
       `Name: ${customerName}`,
       `Phone: ${customerPhone}`,
       `Destination: ${destination}`,
@@ -153,8 +153,8 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
                 <a
                   href={`https://wa.me/${BRAND_CONFIG.conciergeWhatsApp}?text=${encodeURIComponent(
                     lang === 'ta'
-                      ? `வணக்கம்! கருடா டிராவல்ஸ் 23 நபர் ஏசி பஸ் (${BRAND_CONFIG.registrationNumber}) வாடகை விபரம் தேவை.`
-                      : `Hello Garuda Travels! I need charter details for the 23-Seater Coach (${BRAND_CONFIG.registrationNumber}).`
+                      ? `வணக்கம்! வினோத் டிராவல்ஸ் 23 நபர் ஏசி பஸ் (${BRAND_CONFIG.registrationNumber}) வாடகை விபரம் தேவை.`
+                      : `Hello Vinoth Travels! I need charter details for the 23-Seater Coach (${BRAND_CONFIG.registrationNumber}).`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

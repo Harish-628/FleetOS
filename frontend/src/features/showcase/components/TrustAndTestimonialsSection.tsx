@@ -37,8 +37,8 @@ export const TrustAndTestimonialsSection: React.FC<TrustAndTestimonialsSectionPr
 
   const whatsappDirectUrl = `https://wa.me/${BRAND_CONFIG.conciergeWhatsApp}?text=${encodeURIComponent(
     lang === 'ta'
-      ? `வணக்கம்! கருடா டிராவல்ஸ் 23 நபர் ஏசி பஸ் (${BRAND_CONFIG.registrationNumber}) வாடகை & தேதி விபரம் தேவை.`
-      : `Hello Garuda Travels! I would like to check availability and charter pricing for ${BRAND_CONFIG.registrationNumber}.`
+      ? `வணக்கம்! வினோத் டிராவல்ஸ் 23 நபர் ஏசி பஸ் (${BRAND_CONFIG.registrationNumber}) வாடகை & தேதி விபரம் தேவை.`
+      : `Hello Vinoth Travels! I would like to check availability and charter pricing for ${BRAND_CONFIG.registrationNumber}.`
   )}`;
 
   return (

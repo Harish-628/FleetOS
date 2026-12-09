@@ -1,7 +1,7 @@
 import React from 'react';
 import { GarudaMonogram } from './GarudaMonogram';
 import { BRAND_CONFIG } from '../../../config/brandConfig';
-import { downloadGarudaVCard } from '../utils/vcardHelper';
+import { downloadBrandVCard } from '../utils/vcardHelper';
 import { MapPin, Download, Shield } from 'lucide-react';
 
 interface ShowcaseFooterProps {
@@ -73,7 +73,7 @@ export const ShowcaseFooter: React.FC<ShowcaseFooterProps> = ({
 
               <div className="pt-2">
                 <button
-                  onClick={downloadGarudaVCard}
+                  onClick={downloadBrandVCard}
                   className="px-3 py-1.5 rounded border border-[rgba(249,247,242,0.18)] hover:border-[#A68246] text-xs font-sans text-[#F9F7F2] hover:text-[#A68246] transition flex items-center space-x-1.5"
                 >
                   <Download className="w-3.5 h-3.5 text-[#A68246]" />
