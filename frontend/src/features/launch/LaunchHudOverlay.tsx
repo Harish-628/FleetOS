@@ -41,8 +41,8 @@ export const LaunchHudOverlay: React.FC<LaunchHudOverlayProps> = ({
 
   const whatsappQuickUrl = `https://wa.me/${BRAND_CONFIG.conciergeWhatsApp}?text=${encodeURIComponent(
     lang === 'ta'
-      ? `வணக்கம்! கருடா டிராவல்ஸ் (${BRAND_CONFIG.registrationNumber}) - ${selectedRoute.titleTa} பயணத்திற்கு வாடகை விபரம் தேவை.`
-      : `Hello Garuda Travels! I would like a charter quote for "${selectedRoute.titleEn}" on the 23-Seater Executive Coach (${BRAND_CONFIG.registrationNumber}).`
+      ? `வணக்கம்! வினோத் டிராவல்ஸ் (${BRAND_CONFIG.registrationNumber}) - ${selectedRoute.titleTa} பயணத்திற்கு வாடகை விபரம் தேவை.`
+      : `Hello Vinoth Travels! I would like a charter quote for "${selectedRoute.titleEn}" on the 23-Seater Executive Coach (${BRAND_CONFIG.registrationNumber}).`
   )}`;
 
   return (
@@ -123,8 +123,8 @@ export const LaunchHudOverlay: React.FC<LaunchHudOverlayProps> = ({
             </div>
             <h1 className="font-serif text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
               {lang === 'ta'
-                ? 'கருடா டிராவல்ஸ்: குடும்பப் பயணத்திற்கான முதல் தர சொகுசு.'
-                : 'GARUDA TRAVELS: Private Group Travel, Elevated.'}
+                ? 'வினோத் டிராவல்ஸ்: குடும்பப் பயணத்திற்கான முதல் தர சொகுசு.'
+                : 'VINOTH TRAVELS: Private Group Travel, Elevated.'}
             </h1>
             <p className={`text-xs sm:text-sm font-sans leading-relaxed ${mutedText}`}>
               {lang === 'ta'
