@@ -345,7 +345,7 @@ export const ShowcaseHero: React.FC<ShowcaseHeroProps> = ({
       </div>
 
       {/* Bottom Aura Navigation Bar: DRAG TO EXPLORE | < • • • • > 01 / 04 | SCROLL ↓ */}
-      <div className="relative z-10 max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-10 py-3.5 sm:py-4 flex items-center justify-between border-t border-[rgba(249,247,242,0.08)]">
+      <div className="relative z-10 max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-10 pt-3.5 pb-20 md:py-4 flex items-center justify-between border-t border-[rgba(249,247,242,0.08)]">
         {/* Left Hint */}
         <div className="hidden sm:flex items-center space-x-2 text-[10px] font-mono tracking-[0.2em] text-[#F9F7F2]/55 uppercase">
           <span className="w-5 h-[1px] bg-[#F9F7F2]/35" />
