@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BRAND_CONFIG } from '../../../config/brandConfig';
-import { ArrowRight, ChevronDown, Sparkles } from 'lucide-react';
+import { Coach3DCanvas } from './Coach3DCanvas';
+import { ArrowRight, ChevronDown, Move3d } from 'lucide-react';
 
 interface ScrollExperienceSectionProps {
   lang: 'en' | 'ta';
@@ -196,51 +197,40 @@ export const ScrollExperienceSection: React.FC<ScrollExperienceSectionProps> = (
             </div>
 
             <div className="text-[10px] sm:text-xs font-mono text-[#A68246] flex items-center space-x-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{lang === 'ta' ? 'ஸ்க்ரோல் செய்து பார்க்க' : 'SCROLL STORY'}</span>
+              <Move3d className="w-3.5 h-3.5" />
+              <span>{lang === 'ta' ? '3D சுழற்ற இழுக்கவும் • ஸ்க்ரோல் செய்யவும்' : 'DRAG 360° • SCROLL TO EXPLORE'}</span>
             </div>
           </div>
 
-          {/* 2-Column Split Stage (Visual Frame + Editorial Copy) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
-            {/* Visual Image Stack (Cross-fading + Scroll Scale/Parallax) */}
+          {/* 2-Column Split Stage (Live 3D WebGL Coach + Editorial Copy) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-center">
+            {/* Live Interactive 3D Coach Stage */}
             <div className="lg:col-span-7 order-1 lg:order-2 relative">
-              <div className="relative aspect-[16/10] sm:aspect-[16/10] rounded-lg overflow-hidden border border-[rgba(166,130,70,0.45)] bg-[#1A1917] shadow-2xl">
-                {CHAPTERS.map((chap, idx) => {
-                  const isActive = idx === activeIndex;
-                  // Subtle scale & vertical parallax per chapter
-                  const scaleVal = isActive ? 1 + (0.04 - (progress % 0.34) * 0.1) : 1.06;
-                  return (
-                    <img
-                      key={chap.num}
-                      src={chap.image}
-                      alt={lang === 'ta' ? chap.titleTa : chap.titleEn}
-                      className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-out will-change-transform ${
-                        isActive ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                      }`}
-                      style={{
-                        transform: `scale(${scaleVal.toFixed(3)})`,
-                      }}
-                    />
-                  );
-                })}
-
-                {/* Dark Bottom Scrim */}
-                <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#111110]/90 via-transparent to-transparent pointer-events-none" />
+              <div className="relative h-[260px] sm:h-[360px] lg:h-[440px] rounded-lg overflow-hidden border border-[rgba(166,130,70,0.45)] bg-[radial-gradient(ellipse_at_center,#1E1D1A_0%,#0D0D0C_100%)] shadow-2xl">
+                <Coach3DCanvas
+                  progress={progress}
+                  activeStage={activeIndex}
+                />
 
                 {/* Floating Scroll-Driven Spec Pills */}
                 <div
-                  className="absolute top-3 left-3 z-30 px-2.5 py-1 rounded bg-[#111110]/90 border border-[#A68246]/50 text-[10px] sm:text-xs font-mono text-[#A68246] font-bold will-change-transform"
+                  className="pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 rounded bg-[#111110]/90 border border-[#A68246]/50 text-[10px] sm:text-xs font-mono text-[#A68246] font-bold will-change-transform"
                   style={{ transform: `translate3d(${pillDriftLeft.toFixed(1)}px, 0, 0)` }}
                 >
                   {lang === 'ta' ? CHAPTERS[activeIndex].pill1Ta : CHAPTERS[activeIndex].pill1En}
                 </div>
 
                 <div
-                  className="absolute bottom-3 right-3 z-30 px-2.5 py-1 rounded bg-[#1B3B2B]/95 border border-emerald-700/60 text-[10px] sm:text-xs font-mono text-emerald-200 font-semibold will-change-transform"
+                  className="pointer-events-none absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded bg-[#1B3B2B]/95 border border-emerald-700/60 text-[10px] sm:text-xs font-mono text-emerald-200 font-semibold will-change-transform"
                   style={{ transform: `translate3d(${pillDriftRight.toFixed(1)}px, 0, 0)` }}
                 >
                   {lang === 'ta' ? CHAPTERS[activeIndex].pill2Ta : CHAPTERS[activeIndex].pill2En}
+                </div>
+
+                {/* Bottom-Left 3D Interaction Hint */}
+                <div className="pointer-events-none absolute bottom-3 left-3 z-20 px-2 py-1 rounded bg-[#111110]/80 border border-[rgba(249,247,242,0.15)] text-[10px] font-mono text-[#F9F7F2]/75 flex items-center space-x-1.5">
+                  <Move3d className="w-3 h-3 text-[#A68246]" />
+                  <span>{lang === 'ta' ? '360° 3D பார்வை' : 'Interactive 3D • Drag to Orbit'}</span>
                 </div>
               </div>
             </div>

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/three": "^0.187.0",
     "autoprefixer": "^10.7.0",
     "browser-image-compression": "^2.0.2",
     "clsx": "^2.1.1",
@@ -23,6 +24,7 @@
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.1",
     "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
     "vite-plugin-pwa": "^2.0.0"
   },
   "devDependencies": {
