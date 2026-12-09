@@ -134,49 +134,54 @@ export const Coach3DModel: React.FC<Coach3DModelProps> = ({ scrollProgress }) =>
       );
     }
 
-    // 5. Camera Choreography across 5 Chapters (Disabled in Chapter 5 so OrbitControls takes over)
+    // 5. Spherical / Polar Camera Choreography across 5 Chapters (Never clips through the coach!)
     if (!isChapter5) {
+      let theta = 0.72;
+      let radius = 7.6;
+      let height = 1.6;
+      let lookY = 1.15;
+      let lookZ = 0;
+
       if (p < 0.2) {
         // Chapter 01: Dramatic low front-three-quarter hero angle
         const t = p / 0.2;
-        desiredCamPos.current.set(
-          THREE.MathUtils.lerp(5.2, 5.8, t),
-          THREE.MathUtils.lerp(1.45, 1.85, t),
-          THREE.MathUtils.lerp(5.8, 5.1, t)
-        );
-        desiredLookAt.current.set(0, 1.1, 0.4);
+        theta = THREE.MathUtils.lerp(0.68, 0.85, t);
+        radius = THREE.MathUtils.lerp(7.8, 7.6, t);
+        height = THREE.MathUtils.lerp(1.45, 1.75, t);
+        lookY = 1.1;
+        lookZ = 0.35;
       } else if (p < 0.42) {
         // Chapter 02: Sweeping side-profile highway tracking shot
         const t = (p - 0.2) / 0.22;
-        desiredCamPos.current.set(
-          THREE.MathUtils.lerp(5.8, 7.2, t),
-          THREE.MathUtils.lerp(1.85, 1.55, t),
-          THREE.MathUtils.lerp(5.1, -0.4, t)
-        );
-        desiredLookAt.current.set(0, 1.15, 0);
+        theta = THREE.MathUtils.lerp(0.85, 1.58, t);
+        radius = THREE.MathUtils.lerp(7.6, 7.8, t);
+        height = THREE.MathUtils.lerp(1.75, 1.55, t);
+        lookY = 1.15;
+        lookZ = 0;
       } else if (p < 0.65) {
         // Chapter 03: Elevated 45-deg X-Ray Cabin Reveal
         const t = (p - 0.42) / 0.23;
-        desiredCamPos.current.set(
-          THREE.MathUtils.lerp(7.2, 4.9, t),
-          THREE.MathUtils.lerp(1.55, 4.6, t),
-          THREE.MathUtils.lerp(-0.4, 2.2, t)
-        );
-        desiredLookAt.current.set(0, 1.35, 0);
-      } else if (p < 0.85) {
-        // Chapter 04: Rear-three-quarter Luggage & Roof Carrier Showcase
-        const t = (p - 0.65) / 0.2;
-        desiredCamPos.current.set(
-          THREE.MathUtils.lerp(4.9, -4.4, t),
-          THREE.MathUtils.lerp(4.6, 2.15, t),
-          THREE.MathUtils.lerp(2.2, -5.8, t)
-        );
-        desiredLookAt.current.set(0, 1.25, -1.6);
+        theta = THREE.MathUtils.lerp(1.58, 1.15, t);
+        radius = THREE.MathUtils.lerp(7.8, 7.2, t);
+        height = THREE.MathUtils.lerp(1.55, 4.4, t);
+        lookY = 1.3;
+        lookZ = 0;
       } else {
-        // Transitioning into Chapter 05 Studio Pose
-        desiredCamPos.current.set(5.4, 2.35, 5.4);
-        desiredLookAt.current.set(0, 1.15, 0);
+        // Chapter 04: Smoothly orbit AROUND the outside to Rear-Three-Quarter Luggage View
+        const t = (p - 0.65) / 0.2;
+        theta = THREE.MathUtils.lerp(1.15, 2.52, t);
+        radius = THREE.MathUtils.lerp(7.2, 7.6, t);
+        height = THREE.MathUtils.lerp(4.4, 2.25, t);
+        lookY = 1.25;
+        lookZ = THREE.MathUtils.lerp(0, -1.4, t);
       }
+
+      desiredCamPos.current.set(
+        Math.sin(theta) * radius,
+        height,
+        Math.cos(theta) * radius
+      );
+      desiredLookAt.current.set(0, lookY, lookZ);
 
       camera.position.lerp(desiredCamPos.current, lerpSpeed);
       lookAtTarget.current.lerp(desiredLookAt.current, lerpSpeed);
@@ -216,6 +221,8 @@ export const Coach3DModel: React.FC<Coach3DModelProps> = ({ scrollProgress }) =>
         <OrbitControls
           enableZoom={false}
           enablePan={false}
+          minDistance={7.5}
+          maxDistance={10}
           autoRotate
           autoRotateSpeed={0.85}
           minPolarAngle={Math.PI / 4}

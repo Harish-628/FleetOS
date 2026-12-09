@@ -238,13 +238,13 @@ export const LaunchHudOverlay: React.FC<LaunchHudOverlayProps> = ({
                     className={`p-2.5 rounded border text-left transition ${
                       isSel
                         ? 'bg-[#111110] text-[#F9F7F2] border-[#A68246]'
-                        : 'border-[rgba(17,17,16,0.14)] hover:border-[#A68246]'
+                        : 'bg-[#F4F1EA]/70 text-[#111110] border-[rgba(17,17,16,0.18)] hover:border-[#A68246]'
                     }`}
                   >
-                    <div className="text-[10px] font-mono text-[#A68246]">
+                    <div className="text-[10px] font-mono text-[#A68246] font-semibold">
                       {lang === 'ta' ? circuit.durationTa : circuit.duration}
                     </div>
-                    <div className="text-xs font-sans font-semibold line-clamp-1 mt-0.5">
+                    <div className="text-xs font-sans font-semibold leading-snug mt-0.5">
                       {lang === 'ta' ? circuit.titleTa : circuit.titleEn}
                     </div>
                   </button>
