@@ -15,11 +15,11 @@ const WHEEL_POSITIONS: [number, number, number][] = [
 ];
 
 const SUITCASE_SPECS: { pos: [number, number, number]; size: [number, number, number]; color: string }[] = [
-  { pos: [-0.36, 0.68, -2.95], size: [0.42, 0.28, 0.36], color: '#2B2520' },
-  { pos: [0.12, 0.68, -2.96], size: [0.46, 0.28, 0.36], color: '#4A3828' },
-  { pos: [0.48, 0.66, -2.92], size: [0.26, 0.24, 0.34], color: '#1B3B2B' },
-  { pos: [-0.14, 0.94, -2.98], size: [0.48, 0.22, 0.32], color: '#70583A' },
-  { pos: [0.32, 0.92, -2.98], size: [0.36, 0.2, 0.32], color: '#242422' },
+  { pos: [-0.36, 0.72, -3.02], size: [0.42, 0.28, 0.38], color: '#2B2520' },
+  { pos: [0.12, 0.72, -3.02], size: [0.46, 0.28, 0.38], color: '#4A3828' },
+  { pos: [0.48, 0.7, -3.0], size: [0.26, 0.24, 0.36], color: '#1B3B2B' },
+  { pos: [-0.14, 0.98, -3.04], size: [0.48, 0.22, 0.34], color: '#70583A' },
+  { pos: [0.32, 0.96, -3.04], size: [0.36, 0.2, 0.34], color: '#242422' },
 ];
 
 export const Coach3DModel: React.FC<Coach3DModelProps> = ({ scrollProgress }) => {
@@ -277,10 +277,24 @@ export const Coach3DModel: React.FC<Coach3DModelProps> = ({ scrollProgress }) =>
 
         {/* 2. BODY SHELL (Warm Pearl-Ivory & Brushed Champagne-Brass) */}
         <group name="bodyShell">
-          {/* Main Pearl-Ivory Lower Body */}
-          <mesh position={[0, 0.94, 0]} castShadow receiveShadow>
-            <boxGeometry args={[widthCoach, 0.92, length]} />
+          {/* Main Pearl-Ivory Lower Body (Recessed at rear -0.55m for openable luggage hold) */}
+          <mesh position={[0, 0.94, 0.275]} castShadow receiveShadow>
+            <boxGeometry args={[widthCoach, 0.92, length - 0.55]} />
             <meshStandardMaterial color="#F4F1EA" metalness={0.22} roughness={0.28} />
+          </mesh>
+
+          {/* Left & Right Rear Corner Panels flanking the Recessed Luggage Bay */}
+          {[-0.88, 0.88].map((rx, idx) => (
+            <mesh key={idx} position={[rx, 0.94, -length / 2 + 0.275]} castShadow>
+              <boxGeometry args={[0.36, 0.92, 0.55]} />
+              <meshStandardMaterial color="#F4F1EA" metalness={0.22} roughness={0.28} />
+            </mesh>
+          ))}
+
+          {/* Recessed Rear Luggage Bay Floor & Interior Lining */}
+          <mesh position={[0, 0.56, -length / 2 + 0.275]}>
+            <boxGeometry args={[1.4, 0.04, 0.55]} />
+            <meshStandardMaterial color="#181715" roughness={0.8} />
           </mesh>
 
           {/* Brushed Champagne-Brass Beltline Trim */}
