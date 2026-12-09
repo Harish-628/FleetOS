@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { LaunchRevealIntro } from './components/LaunchRevealIntro';
 import { ShowcaseNavbar } from './components/ShowcaseNavbar';
 import { ShowcaseHero } from './components/ShowcaseHero';
-import { ScrollExperienceSection } from './components/ScrollExperienceSection';
 import { CoachGallerySection } from './components/CoachGallerySection';
 import { CoachBlueprintSection } from './components/CoachBlueprintSection';
 import { SignatureCircuitsSection } from './components/SignatureCircuitsSection';
@@ -76,14 +75,8 @@ export const PublicShowcase: React.FC<PublicShowcaseProps> = ({
       />
 
       <main className="flex-1 flex flex-col">
-        {/* 3. Hero Section (Smoked Obsidian #111110 with Featured Coach Photography) */}
+        {/* 3. Full-Viewport 3D Immersive Stage (Aura-style Sunburst, Color-Morphing Worlds & 3D Coach) */}
         <ShowcaseHero
-          lang={lang}
-          onOpenConcierge={handleOpenGeneralConcierge}
-        />
-
-        {/* 4. Sticky Scroll-Locked Storytelling Stage ("The Garuda Experience") */}
-        <ScrollExperienceSection
           lang={lang}
           onOpenConcierge={handleOpenGeneralConcierge}
         />
