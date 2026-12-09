@@ -67,19 +67,20 @@ function createSideLiveryTexture(flipWave: boolean): THREE.CanvasTexture {
   ctx.closePath();
   ctx.fill();
 
-  // Yellow Side Registration Badge (TN 37 AW 6052) at rear
+  ctx.restore();
+
+  // Draw yellow side registration badge AFTER ctx.restore() so text is never mirrored
+  const badgeX = flipWave ? 1024 - 128 : 36;
   ctx.fillStyle = '#FACC15';
-  ctx.fillRect(36, 36, 92, 46);
+  ctx.fillRect(badgeX, 36, 92, 46);
   ctx.strokeStyle = '#111110';
   ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, 92, 46);
+  ctx.strokeRect(badgeX, 36, 92, 46);
   ctx.fillStyle = '#111110';
   ctx.font = 'bold 17px monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('TN 37', 82, 56);
-  ctx.fillText('AW 6052', 82, 76);
-
-  ctx.restore();
+  ctx.fillText('TN 37', badgeX + 46, 56);
+  ctx.fillText('AW 6052', badgeX + 46, 76);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -147,7 +148,8 @@ function createPlateTexture(): THREE.CanvasTexture {
 }
 
 export const Coach3DModel: React.FC<Coach3DModelProps> = ({ scrollProgress }) => {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const isPortrait = size.width < size.height;
 
   const coachRootRef = useRef<THREE.Group>(null);
   const wheelRefs = useRef<(THREE.Group | null)[]>([]);
@@ -305,10 +307,11 @@ export const Coach3DModel: React.FC<Coach3DModelProps> = ({ scrollProgress }) =>
         lookZ = -1.1;
       }
 
+      const responsiveRadius = isPortrait ? radius * 1.32 : radius;
       desiredCamPos.current.set(
-        Math.sin(theta) * radius,
+        Math.sin(theta) * responsiveRadius,
         height,
-        Math.cos(theta) * radius
+        Math.cos(theta) * responsiveRadius
       );
       desiredLookAt.current.set(0, lookY, lookZ);
 
