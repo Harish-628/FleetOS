@@ -114,7 +114,7 @@ export const SignatureCircuitsSection: React.FC<SignatureCircuitsSectionProps> =
                     <span>{lang === 'ta' ? 'பயண வழித்தடம்' : 'Key Destinations'}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {circuit.routeStops.map((stop, sIdx) => (
+                    {(lang === 'ta' ? circuit.routeStopsTa : circuit.routeStops).map((stop, sIdx) => (
                       <span
                         key={sIdx}
                         className="text-xs px-2 py-0.5 rounded bg-[#111110] border border-[rgba(249,247,242,0.08)] text-[#F9F7F2]/90 font-sans"
@@ -128,7 +128,7 @@ export const SignatureCircuitsSection: React.FC<SignatureCircuitsSectionProps> =
                 {/* Ideal Group Size */}
                 <div className="flex items-center space-x-2 text-xs text-[#F9F7F2]/70 font-sans pt-1">
                   <Users className="w-3.5 h-3.5 text-[#A68246] shrink-0" />
-                  <span>{circuit.idealGroup}</span>
+                  <span>{lang === 'ta' ? circuit.idealGroupTa : circuit.idealGroup}</span>
                 </div>
 
                 {/* Highlight Description */}
@@ -141,9 +141,9 @@ export const SignatureCircuitsSection: React.FC<SignatureCircuitsSectionProps> =
               <div className="pt-4 border-t border-[rgba(249,247,242,0.08)]">
                 <button
                   onClick={() => onSelectCircuit(circuit)}
-                  className="w-full h-11 rounded bg-[#F9F7F2] hover:bg-[#A68246] text-[#111110] font-sans font-bold text-xs tracking-wide transition flex items-center justify-center space-x-2 active:scale-98"
+                  className="w-full min-h-[48px] rounded bg-[#F9F7F2] hover:bg-[#A68246] text-[#111110] font-sans font-bold text-xs tracking-wide transition flex items-center justify-center space-x-2 active:scale-98"
                 >
-                  <span>{lang === 'ta' ? 'இந்த வழித்தடத்தை தேர்வு செய்ய' : 'Book This Route'}</span>
+                  <span>{lang === 'ta' ? 'இந்த வழித்தடத்தை முன்பதிவு செய்ய' : 'Book This Route'}</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </button>
               </div>

@@ -45,7 +45,9 @@ export const OwnerChauffeurSection: React.FC<OwnerChauffeurSectionProps> = ({
                     {lang === 'ta' ? 'மலைப்பாதை ஓட்டுனர் அனுபவம்' : 'Ghat Road Master Precision'}
                   </h3>
                   <span className="text-xs text-[#A68246] font-mono">
-                    Munnar • Valparai • Kolli Hills • Sabarimala
+                    {lang === 'ta'
+                      ? 'மூணார் • வால்பாறை • கொல்லிமலை • சபரிமலை'
+                      : 'Munnar • Valparai • Kolli Hills • Sabarimala'}
                   </span>
                 </div>
               </div>
@@ -67,7 +69,9 @@ export const OwnerChauffeurSection: React.FC<OwnerChauffeurSectionProps> = ({
                     {lang === 'ta' ? 'வெளிப்படையான கட்டண முறை' : 'Transparent, Surprises-Free Billing'}
                   </h3>
                   <span className="text-xs text-[#A68246] font-mono">
-                    Zero Hidden Bata • Written Quotation
+                    {lang === 'ta'
+                      ? 'மறைமுக கட்டணம் இல்லை • தெளிவான விலை'
+                      : 'Zero Hidden Bata • Written Quotation'}
                   </span>
                 </div>
               </div>
@@ -89,7 +93,9 @@ export const OwnerChauffeurSection: React.FC<OwnerChauffeurSectionProps> = ({
                     {lang === 'ta' ? 'அதிகாலை நேரந்தவறாமை & தூய்மை' : 'Dawn Punctuality & Sanitized Cabin'}
                   </h3>
                   <span className="text-xs text-[#A68246] font-mono">
-                    Always 15 Mins Early at Doorstep
+                    {lang === 'ta'
+                      ? 'சரியான நேரத்திற்கு 15 நிமிடம் முன்பே'
+                      : 'Always 15 Mins Early at Doorstep'}
                   </span>
                 </div>
               </div>
@@ -109,30 +115,36 @@ export const OwnerChauffeurSection: React.FC<OwnerChauffeurSectionProps> = ({
                   {lang === 'ta' ? 'வாகன சரிபார்ப்பு சான்றிதழ்' : 'Verified Fleet Profile'}
                 </span>
                 <span className="px-2.5 py-0.5 rounded bg-[#1B3B2B] text-emerald-300 font-mono text-[10px] font-bold">
-                  VERIFIED 100%
+                  {lang === 'ta' ? '100% சரிபார்க்கப்பட்டது' : 'VERIFIED 100%'}
                 </span>
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#F9F7F2]/60">{lang === 'ta' ? 'வாகனப் பதிவு எண்' : 'Registration No.'}</span>
-                  <span className="text-sm font-bold text-[#F9F7F2] tabular-nums">{BRAND_CONFIG.registrationNumber}</span>
+                <div className="flex items-center justify-between text-xs font-mono gap-2">
+                  <span className="text-[#F9F7F2]/60 shrink-0">{lang === 'ta' ? 'வாகன எண்' : 'Registration No.'}</span>
+                  <span className="text-sm font-bold text-[#F9F7F2] tabular-nums text-right">{BRAND_CONFIG.registrationNumber}</span>
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#F9F7F2]/60">{lang === 'ta' ? 'இருக்கை அமைப்பு' : 'Vehicle Class'}</span>
-                  <span className="text-[#F9F7F2] font-semibold">{BRAND_CONFIG.vehicleClass}</span>
+                <div className="flex items-center justify-between text-xs font-mono gap-2">
+                  <span className="text-[#F9F7F2]/60 shrink-0">{lang === 'ta' ? 'வாகன வகை' : 'Vehicle Class'}</span>
+                  <span className="text-[#F9F7F2] font-semibold text-right">
+                    {lang === 'ta' ? BRAND_CONFIG.vehicleClassTamil : BRAND_CONFIG.vehicleClass}
+                  </span>
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#F9F7F2]/60">{lang === 'ta' ? 'மைய நிலையம்' : 'Operating Hubs'}</span>
-                  <span className="text-[#F9F7F2]">{BRAND_CONFIG.baseHubs}</span>
+                <div className="flex items-center justify-between text-xs font-mono gap-2">
+                  <span className="text-[#F9F7F2]/60 shrink-0">{lang === 'ta' ? 'மையம்' : 'Operating Hubs'}</span>
+                  <span className="text-[#F9F7F2] text-right">
+                    {lang === 'ta' ? BRAND_CONFIG.baseHubsTamil : BRAND_CONFIG.baseHubs}
+                  </span>
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#F9F7F2]/60">{lang === 'ta' ? 'அனுமதி வரம்பு' : 'Inter-State Permit'}</span>
-                  <span className="text-[#A68246] font-bold">{BRAND_CONFIG.operatingPermits}</span>
+                <div className="flex items-center justify-between text-xs font-mono gap-2">
+                  <span className="text-[#F9F7F2]/60 shrink-0">{lang === 'ta' ? 'அனுமதி' : 'Inter-State Permit'}</span>
+                  <span className="text-[#A68246] font-bold text-right">
+                    {lang === 'ta' ? BRAND_CONFIG.operatingPermitsTamil : BRAND_CONFIG.operatingPermits}
+                  </span>
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#F9F7F2]/60">{lang === 'ta' ? 'அவசர தொடர்பு' : 'Owner Direct Mobile'}</span>
-                  <a href={`tel:${BRAND_CONFIG.conciergePhone}`} className="text-[#A68246] font-bold underline tabular-nums">
+                <div className="flex items-center justify-between text-xs font-mono gap-2">
+                  <span className="text-[#F9F7F2]/60 shrink-0">{lang === 'ta' ? 'உரிமையாளர் எண்' : 'Owner Direct Mobile'}</span>
+                  <a href={`tel:${BRAND_CONFIG.conciergePhone}`} className="text-[#A68246] font-bold underline tabular-nums text-right">
                     {BRAND_CONFIG.conciergePhoneDisplay}
                   </a>
                 </div>

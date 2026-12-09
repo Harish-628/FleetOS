@@ -40,16 +40,16 @@ export const ShowcaseNavbar: React.FC<ShowcaseNavbarProps> = ({
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Brand Logo & Name */}
-        <a href="#" className="flex items-center space-x-3 group">
-          <GarudaMonogram size={34} color="#A68246" accentColor="#F9F7F2" />
-          <div className="flex flex-col">
-            <span className="font-serif text-lg sm:text-xl font-bold tracking-tight text-[#F9F7F2] group-hover:text-[#A68246] transition-colors">
+        <a href="#" className="flex items-center space-x-2 sm:space-x-3 group min-w-0">
+          <GarudaMonogram size={30} className="w-7 h-7 sm:w-8 sm:h-8" color="#A68246" accentColor="#F9F7F2" />
+          <div className="flex flex-col min-w-0">
+            <span className="font-serif text-base sm:text-xl font-bold tracking-tight text-[#F9F7F2] group-hover:text-[#A68246] transition-colors truncate">
               {lang === 'ta' ? BRAND_CONFIG.brandTitleTamil : BRAND_CONFIG.brandName}
             </span>
             <span className="text-[10px] tracking-wider font-mono text-[#A68246] uppercase hidden sm:block">
-              {BRAND_CONFIG.vehicleClass}
+              {lang === 'ta' ? BRAND_CONFIG.vehicleClassTamil : BRAND_CONFIG.vehicleClass}
             </span>
           </div>
         </a>
@@ -98,12 +98,12 @@ export const ShowcaseNavbar: React.FC<ShowcaseNavbarProps> = ({
           {/* Bilingual Language Switcher */}
           <button
             onClick={onToggleLang}
-            className="h-8 px-2.5 rounded border border-[rgba(249,247,242,0.18)] hover:border-[#A68246] text-xs font-mono font-medium text-[#F9F7F2] transition flex items-center space-x-1"
+            className="h-9 px-2.5 rounded border border-[rgba(249,247,242,0.22)] hover:border-[#A68246] text-xs font-mono font-medium text-[#F9F7F2] transition flex items-center space-x-1 shrink-0"
             aria-label="Toggle language between English and Tamil"
           >
-            <span className={lang === 'en' ? 'font-bold text-[#A68246]' : 'text-[#F9F7F2]/60'}>EN</span>
-            <span className="text-[#F9F7F2]/30">|</span>
             <span className={lang === 'ta' ? 'font-bold text-[#A68246]' : 'text-[#F9F7F2]/60'}>தமிழ்</span>
+            <span className="text-[#F9F7F2]/30">|</span>
+            <span className={lang === 'en' ? 'font-bold text-[#A68246]' : 'text-[#F9F7F2]/60'}>EN</span>
           </button>
 
           {/* Direct Phone Call Button */}
@@ -119,9 +119,9 @@ export const ShowcaseNavbar: React.FC<ShowcaseNavbarProps> = ({
           {/* Inquire Now Button */}
           <button
             onClick={onOpenConcierge}
-            className="h-9 px-3.5 rounded bg-[#A68246] hover:bg-[#8E6D35] text-[#111110] font-sans font-semibold text-xs tracking-wide transition active:scale-98 shadow-xs flex items-center space-x-1.5"
+            className="h-9 px-3 sm:px-3.5 rounded bg-[#A68246] hover:bg-[#8E6D35] text-[#111110] font-sans font-bold text-xs tracking-wide transition active:scale-98 shadow-xs flex items-center space-x-1.5 shrink-0"
           >
-            <span>{lang === 'ta' ? 'முன்பதிவு செய்ய' : 'Inquire Now'}</span>
+            <span>{lang === 'ta' ? 'முன்பதிவு' : 'Inquire Now'}</span>
           </button>
         </div>
       </div>

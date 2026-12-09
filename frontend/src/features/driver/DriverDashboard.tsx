@@ -30,7 +30,7 @@ import { UnifiedLogin } from '../auth/UnifiedLogin';
 import { AdvanceTourNotificationBanner } from '../../components/AdvanceTourNotificationBanner';
 
 export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   // Driver Authentication Session
   const [driverSession, setDriverSessionState] = useState<DriverSession | null>(() => api.getDriverSession());
@@ -436,7 +436,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
             title={t.fullMonthCalendarTitle}
           >
             <CalendarDays className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span className="text-[11px] font-bold">Tamil Cal</span>
+            <span className="text-[11px] font-bold">{language === 'ta' ? 'காலண்டர்' : 'Tamil Cal'}</span>
           </button>
           <button
             onClick={handleDriverLogout}
@@ -454,10 +454,12 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
           <div className="flex items-center space-x-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase font-mono">
-              SHIFT ACTIVE • TN37AW6052
+              {language === 'ta' ? 'பணியில் • TN37AW6052' : 'SHIFT ACTIVE • TN37AW6052'}
             </span>
           </div>
-          <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">23-Seater Executive</span>
+          <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">
+            {language === 'ta' ? '23 நபர் பஸ்' : '23-Seater Executive'}
+          </span>
         </div>
 
         {activeTrip ? (
@@ -473,15 +475,23 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
 
             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800 text-center font-mono">
               <div className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
-                <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase">Start Odo</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase">
+                  {language === 'ta' ? 'தொடக்க கி.மீ' : 'Start Odo'}
+                </div>
                 <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">{activeTrip.start_km.toLocaleString()} KM</div>
               </div>
               <div className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
-                <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase">Diesel Bills</div>
-                <div className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">{fuelReceipts.length} Logged</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase">
+                  {language === 'ta' ? 'டீசல் பில்' : 'Diesel Bills'}
+                </div>
+                <div className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                  {fuelReceipts.length} {language === 'ta' ? 'பதிவு' : 'Logged'}
+                </div>
               </div>
               <div className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
-                <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase">Fuel Total</div>
+                <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase">
+                  {language === 'ta' ? 'டீசல் மொத்தம்' : 'Fuel Total'}
+                </div>
                 <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
                   ₹{fuelReceipts.reduce((sum, r) => sum + r.amount_inr, 0).toLocaleString()}
                 </div>
@@ -493,7 +503,9 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
             <div className="inline-flex p-3 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">
               <Navigation className="w-6 h-6 text-amber-600 dark:text-amber-400" />
             </div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">No Active Trip in Progress</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+              {language === 'ta' ? 'தற்போது பயணம் எதுவும் இல்லை' : 'No Active Trip in Progress'}
+            </h3>
             <p className="text-xs text-slate-500 dark:text-zinc-400">{t.startTripSubheading}</p>
           </div>
         )}
@@ -1147,7 +1159,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
             className="min-h-[48px] flex flex-col items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 transition active:scale-95"
           >
             <CalendarDays className="w-4 h-4" />
-            <span className="text-[10px] mt-0.5">Calendar</span>
+            <span className="text-[10px] mt-0.5">{language === 'ta' ? 'காலண்டர்' : 'Calendar'}</span>
           </button>
         </div>
       </nav>

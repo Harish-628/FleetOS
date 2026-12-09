@@ -25,21 +25,21 @@ export const CoachBlueprintSection: React.FC<CoachBlueprintSectionProps> = ({
               <span className="w-1.5 h-1.5 rounded-full bg-[#A68246]" />
               <span>{lang === 'ta' ? 'வாகனக் கட்டமைப்பு விபரங்கள்' : 'Engineering & Fleet Architecture'}</span>
             </div>
-            <h2 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-[#111110]">
-              {lang === 'ta' ? '23-சீட்டர் சொகுசு எக்ஸிகியூட்டிவ் கோச்' : 'The 23-Seater Executive Tour Coach'}
+            <h2 className="font-serif text-2xl sm:text-5xl font-bold tracking-tight text-[#111110]">
+              {lang === 'ta' ? '23 நபர் சொகுசு ஏசி பஸ்' : 'The 23-Seater Executive Tour Coach'}
             </h2>
-            <p className="text-sm text-[#111110]/70 font-sans">
+            <p className="text-sm text-[#111110]/75 font-sans leading-relaxed">
               {lang === 'ta'
-                ? 'அதிக இடவசதி கொண்ட 23 ஆடம்பர புஷ்-பேக் இருக்கைகள் மற்றும் முழுமையான லக்கேஜ் வசதியுடன் வடிவமைக்கப்பட்ட பிரத்யேக சுற்றுலா வாகனம் (ஸ்லீப்பர் பேருந்து அல்ல).'
+                ? '23 பேர் வசதியாக சாய்ந்து அமரும் புஷ்-பேக் இருக்கைகள், அகலமான நடைபாதை மற்றும் பைகளை வைக்க தனி லக்கேஜ் அறை கொண்ட சுற்றுலா பஸ் (ஸ்லீப்பர் பஸ் அல்ல).'
                 : 'Purpose-engineered with 23 deep push-back reclining seats and dual exterior/interior luggage bays for long-distance South Indian family touring.'}
             </p>
           </div>
 
           {/* Explicit Clarification Badge */}
           <div className="mt-4 md:mt-0 px-3.5 py-2 rounded border border-[rgba(17,17,16,0.14)] bg-white text-xs font-mono text-[#111110] flex items-center space-x-2 shrink-0">
-            <span className="w-2 h-2 rounded-full bg-[#1B3B2B]" />
+            <span className="w-2 h-2 rounded-full bg-[#1B3B2B] shrink-0" />
             <span>
-              <strong>{BRAND_CONFIG.vehicleClass}</strong> • {BRAND_CONFIG.registrationNumber}
+              <strong>{lang === 'ta' ? BRAND_CONFIG.vehicleClassTamil : BRAND_CONFIG.vehicleClass}</strong> • {BRAND_CONFIG.registrationNumber}
             </span>
           </div>
         </div>
@@ -68,53 +68,97 @@ export const CoachBlueprintSection: React.FC<CoachBlueprintSectionProps> = ({
           </div>
 
           {/* Schematic Diagram Grid */}
-          <div className="p-4 sm:p-6 bg-[#F9F7F2] rounded border border-[rgba(17,17,16,0.08)] font-mono text-xs">
-            <div className="flex items-center justify-between text-[11px] text-[#111110]/60 pb-3 border-b border-[rgba(17,17,16,0.08)]">
-              <span>◄ FRONT (CHAUFFEUR COCKPIT & ENTRY)</span>
-              <span>REAR (LUGGAGE COMPARTMENT & EMERGENCY EXIT) ►</span>
+          <div className="p-3.5 sm:p-6 bg-[#F9F7F2] rounded border border-[rgba(17,17,16,0.08)] font-mono text-xs">
+            {/* Mobile Vertical Floorplan (< sm) — Zero Horizontal Scroll */}
+            <div className="sm:hidden space-y-2.5">
+              <div className="grid grid-cols-2 gap-2 text-center">
+                <div className="p-2 rounded bg-[#1B3B2B] text-white font-semibold text-[11px]">
+                  {lang === 'ta' ? 'பயணிகள் வாசல்' : 'PASSENGER ENTRY'}
+                </div>
+                <div className="p-2 rounded bg-[#111110] text-[#F9F7F2] font-semibold text-[11px]">
+                  {lang === 'ta' ? 'ஓட்டுநர் இருக்கை' : 'CHAUFFEUR'}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                {[1, 2, 3, 4, 5, 6].map((row) => (
+                  <div key={`mob-row-${row}`} className="grid grid-cols-5 gap-1.5 items-center text-center">
+                    <div className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] font-bold text-[11px]">
+                      {row}A
+                    </div>
+                    <div className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] font-bold text-[11px]">
+                      {row}B
+                    </div>
+                    <div className="text-[9px] text-[#111110]/45 font-sans">
+                      {row === 3 ? (lang === 'ta' ? 'நடைபாதை' : 'AISLE') : '↕'}
+                    </div>
+                    <div className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] font-bold text-[11px] col-span-2">
+                      {row}C
+                    </div>
+                  </div>
+                ))}
+                {/* Last 5-Seater Row */}
+                <div className="grid grid-cols-5 gap-1.5 text-center pt-1">
+                  {[19, 20, 21, 22, 23].map((seatNum) => (
+                    <div key={seatNum} className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] font-bold text-[11px]">
+                      S{seatNum}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-2.5 rounded bg-[#A68246]/15 border border-[#A68246] text-[#8E6D35] font-bold text-[11px] text-center">
+                {lang === 'ta' ? 'பின்புற பெரிய லக்கேஜ் அறை (25+ பைகள்)' : 'REAR LUGGAGE COMPARTMENT (25+ BAGS)'}
+              </div>
             </div>
 
-            {/* Coach Interior Layout Mockup */}
-            <div className="py-4 space-y-2 overflow-x-auto">
-              {/* Row 1-6 Seating Grid Representation */}
-              <div className="grid grid-cols-8 gap-2 min-w-[500px] text-center">
-                {/* Driver Cockpit */}
-                <div className="p-2 rounded bg-[#111110] text-[#F9F7F2] font-semibold text-[10px] flex items-center justify-center">
-                  DRIVER
-                </div>
-                {/* Rows Left 2x */}
-                {[1, 2, 3, 4, 5, 6].map((row) => (
-                  <div key={`left-${row}`} className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] text-[#111110] font-bold shadow-xs">
-                    R{row}A
-                  </div>
-                ))}
-                {/* Rear Luggage Bay Block */}
-                <div className="row-span-3 p-2 rounded bg-[#A68246]/15 border border-[#A68246] text-[#A68246] font-bold text-[10px] flex items-center justify-center tracking-tight">
-                  REAR<br />LUGGAGE<br />BAY
-                </div>
+            {/* Desktop Horizontal Floorplan (sm+) */}
+            <div className="hidden sm:block">
+              <div className="flex items-center justify-between text-[11px] text-[#111110]/60 pb-3 border-b border-[rgba(17,17,16,0.08)]">
+                <span>◄ {lang === 'ta' ? 'முன்புறம் (ஓட்டுநர் & வாசல்)' : 'FRONT (CHAUFFEUR COCKPIT & ENTRY)'}</span>
+                <span>{lang === 'ta' ? 'பின்புறம் (லக்கேஜ் அறை)' : 'REAR (LUGGAGE COMPARTMENT & EMERGENCY EXIT)'} ►</span>
+              </div>
 
-                {/* Left Aisle Window Seats */}
-                <div className="p-2 rounded bg-emerald-950 text-white font-semibold text-[10px] flex items-center justify-center">
-                  ENTRY
-                </div>
-                {[1, 2, 3, 4, 5, 6].map((row) => (
-                  <div key={`left2-${row}`} className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] text-[#111110] font-bold shadow-xs">
-                    R{row}B
+              <div className="py-4 space-y-2 overflow-x-auto">
+                <div className="grid grid-cols-8 gap-2 min-w-[500px] text-center">
+                  <div className="p-2 rounded bg-[#111110] text-[#F9F7F2] font-semibold text-[10px] flex items-center justify-center">
+                    {lang === 'ta' ? 'ஓட்டுநர்' : 'DRIVER'}
                   </div>
-                ))}
-
-                {/* Aisle Walking Strip */}
-                <div className="col-span-7 py-1 px-3 bg-[rgba(17,17,16,0.03)] border-y border-dashed border-[rgba(17,17,16,0.12)] text-[10px] text-center text-[#111110]/50 tracking-widest">
-                  100% UNRESTRICTED WALKING AISLE • ZERO BAGGAGE IN CABIN PATH
-                </div>
-
-                {/* Right Single/Double Row Seats */}
-                <div className="p-2 rounded bg-[#F9F7F2] text-transparent text-[10px]">.</div>
-                {[1, 2, 3, 4, 5, 6].map((row) => (
-                  <div key={`right-${row}`} className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] text-[#111110] font-bold shadow-xs">
-                    R{row}C
+                  {[1, 2, 3, 4, 5, 6].map((row) => (
+                    <div key={`left-${row}`} className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] text-[#111110] font-bold shadow-xs">
+                      R{row}A
+                    </div>
+                  ))}
+                  <div className="row-span-3 p-2 rounded bg-[#A68246]/15 border border-[#A68246] text-[#A68246] font-bold text-[10px] flex items-center justify-center tracking-tight">
+                    {lang === 'ta' ? (
+                      <>பின்புற<br />லக்கேஜ்<br />அறை</>
+                    ) : (
+                      <>REAR<br />LUGGAGE<br />BAY</>
+                    )}
                   </div>
-                ))}
+
+                  <div className="p-2 rounded bg-emerald-950 text-white font-semibold text-[10px] flex items-center justify-center">
+                    {lang === 'ta' ? 'வாசல்' : 'ENTRY'}
+                  </div>
+                  {[1, 2, 3, 4, 5, 6].map((row) => (
+                    <div key={`left2-${row}`} className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] text-[#111110] font-bold shadow-xs">
+                      R{row}B
+                    </div>
+                  ))}
+
+                  <div className="col-span-7 py-1 px-3 bg-[rgba(17,17,16,0.03)] border-y border-dashed border-[rgba(17,17,16,0.12)] text-[10px] text-center text-[#111110]/60 tracking-widest">
+                    {lang === 'ta'
+                      ? 'சுத்தமான தடங்கலற்ற நடைபாதை • லக்கேஜ் வைக்கத் தனி இடம்'
+                      : '100% UNRESTRICTED WALKING AISLE • ZERO BAGGAGE IN CABIN PATH'}
+                  </div>
+
+                  <div className="p-2 rounded bg-[#F9F7F2] text-transparent text-[10px]">.</div>
+                  {[1, 2, 3, 4, 5, 6].map((row) => (
+                    <div key={`right-${row}`} className="p-2 rounded bg-white border border-[rgba(17,17,16,0.15)] text-[#111110] font-bold shadow-xs">
+                      R{row}C
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 

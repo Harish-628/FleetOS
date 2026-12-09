@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { BRAND_CONFIG } from '../../../config/brandConfig';
+import React, { useState, useEffect } from 'react';
+import { BRAND_CONFIG, QUICK_DESTINATIONS } from '../../../config/brandConfig';
 import type { CircuitItem } from '../../../config/brandConfig';
 import { X, Copy, Check, MessageCircle, MapPin, Phone, User } from 'lucide-react';
 
@@ -26,13 +26,27 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
   });
   const [departureDate, setDepartureDate] = useState('');
   const [durationDays, setDurationDays] = useState(preSelectedCircuit ? String(preSelectedCircuit.recommendedDays) : '3');
-  const [pickupCity, setPickupCity] = useState('Namakkal / Tiruchengode');
-  const [destination, setDestination] = useState(preSelectedCircuit ? preSelectedCircuit.titleEn : '');
+  const [pickupCity, setPickupCity] = useState(
+    lang === 'ta' ? 'நாமக்கல் / திருச்செங்கோடு' : 'Namakkal / Tiruchengode'
+  );
+  const [destination, setDestination] = useState(
+    preSelectedCircuit ? (lang === 'ta' ? preSelectedCircuit.titleTa : preSelectedCircuit.titleEn) : ''
+  );
   const [groupSize, setGroupSize] = useState('20');
   const [notes, setNotes] = useState('');
 
   const [submittedRefCode, setSubmittedRefCode] = useState<string | null>(null);
   const [hasCopied, setHasCopied] = useState(false);
+
+  useEffect(() => {
+    if (preSelectedCircuit) {
+      if (preSelectedCircuit.category === 'kerala') setTripCategory('family');
+      else if (preSelectedCircuit.category === 'temple') setTripCategory('temple');
+      else if (preSelectedCircuit.category === 'corporate') setTripCategory('wedding');
+      setDurationDays(String(preSelectedCircuit.recommendedDays));
+      setDestination(lang === 'ta' ? preSelectedCircuit.titleTa : preSelectedCircuit.titleEn);
+    }
+  }, [preSelectedCircuit, lang]);
 
   if (!isOpen) return null;
 
@@ -99,13 +113,13 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4 overflow-y-auto">
       <div className="relative w-full max-w-xl bg-white text-[#111110] rounded-t-2xl sm:rounded-xl shadow-2xl border border-[rgba(17,17,16,0.12)] max-h-[92vh] flex flex-col overflow-hidden">
         {/* Drawer Header */}
-        <div className="px-6 py-4 bg-[#111110] text-[#F9F7F2] flex items-center justify-between border-b border-[rgba(249,247,242,0.12)]">
+        <div className="px-4 sm:px-6 py-4 bg-[#111110] text-[#F9F7F2] flex items-center justify-between border-b border-[rgba(249,247,242,0.12)]">
           <div className="space-y-0.5">
             <span className="text-[10px] font-mono tracking-widest text-[#A68246] uppercase">
-              {lang === 'ta' ? 'விஐபி சார்ட்டர் முன்பதிவு' : 'VIP Charter Concierge'}
+              {lang === 'ta' ? 'பயண முன்பதிவு' : 'VIP Charter Concierge'}
             </span>
             <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-tight">
-              {lang === 'ta' ? 'முன்பதிவு விபரங்கள் & கட்டணம்' : 'Request Private Charter Quote'}
+              {lang === 'ta' ? 'பஸ் வாடகை & முன்பதிவு விபரம்' : 'Request Private Charter Quote'}
             </h3>
           </div>
 
@@ -119,7 +133,39 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
         </div>
 
         {/* Drawer Content */}
-        <div className="p-6 overflow-y-auto space-y-6">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-5">
+          {/* 1-Tap Direct Call / WhatsApp Strip for Zero-Typing Users */}
+          {!submittedRefCode && (
+            <div className="p-3 rounded-lg bg-[#F9F7F2] border border-[rgba(17,17,16,0.12)] space-y-2">
+              <div className="text-xs font-sans font-semibold text-[#111110]/80">
+                {lang === 'ta'
+                  ? 'டைப் செய்ய சிரமமா? நேரடியாக பேச அல்லது மெசேஜ் அனுப்ப:'
+                  : 'Prefer speaking directly? Tap to call or message:'}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={`tel:${BRAND_CONFIG.conciergePhone}`}
+                  className="h-11 rounded bg-[#111110] text-[#F9F7F2] text-xs font-sans font-bold flex items-center justify-center space-x-1.5"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#A68246]" />
+                  <span>{lang === 'ta' ? 'நேரடியாக பேச' : 'Call Owner'}</span>
+                </a>
+                <a
+                  href={`https://wa.me/${BRAND_CONFIG.conciergeWhatsApp}?text=${encodeURIComponent(
+                    lang === 'ta'
+                      ? `வணக்கம்! கருடா டிராவல்ஸ் 23 நபர் ஏசி பஸ் (${BRAND_CONFIG.registrationNumber}) வாடகை விபரம் தேவை.`
+                      : `Hello Garuda Travels! I need charter details for the 23-Seater Coach (${BRAND_CONFIG.registrationNumber}).`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-11 rounded bg-[#1B3B2B] text-white text-xs font-sans font-bold flex items-center justify-center space-x-1.5"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>{lang === 'ta' ? 'நேரடி வாட்ஸ்அப்' : 'Direct WhatsApp'}</span>
+                </a>
+              </div>
+            </div>
+          )}
           {submittedRefCode ? (
             /* Success Confirmation Screen */
             <div className="text-center py-6 space-y-5 animate-editorial-reveal">
@@ -231,8 +277,8 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
                     { id: 'family', labelEn: 'Family Holiday', labelTa: 'குடும்ப சுற்றுலா' },
                     { id: 'temple', labelEn: 'Temple Yatra', labelTa: 'ஆன்மீக யாத்திரை' },
                     { id: 'wedding', labelEn: 'Wedding Guests', labelTa: 'திருமண நிகழ்வு' },
-                    { id: 'corporate', labelEn: 'Corporate Outing', labelTa: 'கார்ப்பரேட் குழு' },
-                    { id: 'custom', labelEn: 'Custom Circuit', labelTa: 'தனிப்பயன் பயணம்' },
+                    { id: 'corporate', labelEn: 'Corporate Outing', labelTa: 'அலுவலகப் பயணம்' },
+                    { id: 'custom', labelEn: 'Custom Circuit', labelTa: 'பிற பயணம்' },
                   ].map((cat) => {
                     const isSelected = tripCategory === cat.id;
                     return (
@@ -257,7 +303,7 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-mono font-semibold text-[#111110]/80 uppercase">
-                    {lang === 'ta' ? 'தொடக்க இடம் (Pickup)' : 'Pickup City'}
+                    {lang === 'ta' ? 'புறப்படும் ஊர்' : 'Pickup City'}
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-[#111110]/40 absolute left-3 top-3.5" />
@@ -265,7 +311,7 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
                       type="text"
                       value={pickupCity}
                       onChange={(e) => setPickupCity(e.target.value)}
-                      placeholder="Namakkal / Tiruchengode"
+                      placeholder={lang === 'ta' ? 'நாமக்கல் / திருச்செங்கோடு' : 'Namakkal / Tiruchengode'}
                       className="w-full h-12 pl-9 pr-3 rounded border border-[rgba(17,17,16,0.18)] text-base font-sans text-[#111110] focus:outline-none focus:border-[#A68246]"
                     />
                   </div>
@@ -273,7 +319,7 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
 
                 <div className="space-y-1">
                   <label className="text-xs font-mono font-semibold text-[#111110]/80 uppercase">
-                    {lang === 'ta' ? 'செல்லுமிடம் (Destination)' : 'Destination'} *
+                    {lang === 'ta' ? 'செல்லும் ஊர்' : 'Destination'} *
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-[#111110]/40 absolute left-3 top-3.5" />
@@ -286,6 +332,29 @@ export const CharterConciergeDrawer: React.FC<CharterConciergeDrawerProps> = ({
                       className="w-full h-12 pl-9 pr-3 rounded border border-[rgba(17,17,16,0.18)] text-base font-sans text-[#111110] focus:outline-none focus:border-[#A68246]"
                     />
                   </div>
+                </div>
+              </div>
+
+              {/* 1-Tap Quick Destination Chips */}
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-sans text-[#111110]/65">
+                  {lang === 'ta' ? 'அடிக்கடி செல்லும் இடங்கள் (தொட்டு தேர்வு செய்யவும்):' : 'Quick select popular destination:'}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_DESTINATIONS[lang].map((place) => (
+                    <button
+                      key={place}
+                      type="button"
+                      onClick={() => setDestination(place)}
+                      className={`px-2.5 py-1.5 rounded text-xs font-sans border transition ${
+                        destination === place
+                          ? 'bg-[#A68246] text-[#111110] border-[#A68246] font-bold'
+                          : 'bg-[#F9F7F2] text-[#111110]/80 border-[rgba(17,17,16,0.14)] hover:border-[#A68246]'
+                      }`}
+                    >
+                      {place}
+                    </button>
+                  ))}
                 </div>
               </div>
 

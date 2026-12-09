@@ -26,7 +26,7 @@ export const ShowcaseFooter: React.FC<ShowcaseFooterProps> = ({
                   {lang === 'ta' ? BRAND_CONFIG.brandTitleTamil : BRAND_CONFIG.brandName}
                 </div>
                 <div className="text-[11px] font-mono tracking-widest text-[#A68246] uppercase">
-                  {BRAND_CONFIG.vehicleClass} • {BRAND_CONFIG.registrationNumber}
+                  {lang === 'ta' ? BRAND_CONFIG.vehicleClassTamil : BRAND_CONFIG.vehicleClass} • {BRAND_CONFIG.registrationNumber}
                 </div>
               </div>
             </div>
@@ -39,7 +39,7 @@ export const ShowcaseFooter: React.FC<ShowcaseFooterProps> = ({
 
             <div className="flex items-center space-x-2 text-xs font-mono text-[#F9F7F2]/60">
               <MapPin className="w-3.5 h-3.5 text-[#A68246] shrink-0" />
-              <span>{BRAND_CONFIG.baseHubs}</span>
+              <span>{lang === 'ta' ? BRAND_CONFIG.baseHubsTamil : BRAND_CONFIG.baseHubs}</span>
             </div>
           </div>
 
@@ -67,7 +67,7 @@ export const ShowcaseFooter: React.FC<ShowcaseFooterProps> = ({
                   rel="noopener noreferrer"
                   className="font-mono text-sm text-[#25D366] hover:underline"
                 >
-                  Chat with Concierge →
+                  {lang === 'ta' ? 'வாட்ஸ்அப்பில் நேரடியாக பேச →' : 'Chat with Concierge →'}
                 </a>
               </div>
 
@@ -90,20 +90,20 @@ export const ShowcaseFooter: React.FC<ShowcaseFooterProps> = ({
             </h4>
             <div className="space-y-1.5 text-xs text-[#F9F7F2]/75 font-sans">
               <div className="flex items-center space-x-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B2B]" />
-                <span className="font-mono">{BRAND_CONFIG.operatingPermits}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B2B] shrink-0" />
+                <span className="font-mono">{lang === 'ta' ? BRAND_CONFIG.operatingPermitsTamil : BRAND_CONFIG.operatingPermits}</span>
               </div>
               <div className="flex items-center space-x-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B2B]" />
-                <span>RTO Speed Governor Regulated</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B2B] shrink-0" />
+                <span>{lang === 'ta' ? 'RTO வேகக் கட்டுப்பாட்டுக் கருவி பொருத்தப்பட்டது' : 'RTO Speed Governor Regulated'}</span>
               </div>
               <div className="flex items-center space-x-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B2B]" />
-                <span>Commercial Tourist Comprehensive Insurance</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B2B] shrink-0" />
+                <span>{lang === 'ta' ? 'முழுமையான சுற்றுலா வாகன காப்பீடு' : 'Commercial Tourist Comprehensive Insurance'}</span>
               </div>
               <div className="flex items-center space-x-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B2B]" />
-                <span>Owner-Driven Master Chauffeur Standard</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B2B] shrink-0" />
+                <span>{lang === 'ta' ? 'உரிமையாளரே இயக்கும் பாதுகாப்பான பயணம்' : 'Owner-Driven Master Chauffeur Standard'}</span>
               </div>
             </div>
           </div>
@@ -119,11 +119,11 @@ export const ShowcaseFooter: React.FC<ShowcaseFooterProps> = ({
           {/* Discreet FleetOS Crew Portal Link */}
           <button
             onClick={onOpenCrewLogin}
-            className="flex items-center space-x-1.5 text-[#F9F7F2]/40 hover:text-[#A68246] transition text-[11px] font-mono"
+            className="flex items-center space-x-1.5 text-[#F9F7F2]/45 hover:text-[#A68246] transition text-[11px] font-mono"
             title="Internal Fleet Operations Login"
           >
             <Shield className="w-3 h-3" />
-            <span>FleetOS Crew Portal</span>
+            <span>{lang === 'ta' ? 'ஓட்டுநர் / நிர்வாகி உள்நுழைவு' : 'FleetOS Crew Portal'}</span>
           </button>
         </div>
       </div>

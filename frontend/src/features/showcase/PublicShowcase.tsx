@@ -8,6 +8,7 @@ import { OwnerChauffeurSection } from './components/OwnerChauffeurSection';
 import { CharterConciergeDrawer } from './components/CharterConciergeDrawer';
 import { MobileActionBar } from './components/MobileActionBar';
 import { ShowcaseFooter } from './components/ShowcaseFooter';
+import { useLanguage } from '../../i18n/LanguageContext';
 import type { CircuitItem } from '../../config/brandConfig';
 
 interface PublicShowcaseProps {
@@ -21,7 +22,7 @@ export const PublicShowcase: React.FC<PublicShowcaseProps> = ({
   loggedInRole,
   onNavigateToConsole,
 }) => {
-  const [lang, setLang] = useState<'en' | 'ta'>('en');
+  const { language: lang, toggleLanguage } = useLanguage();
   const [showReveal, setShowReveal] = useState<boolean>(() => {
     // Check if URL has ?launch=1 or if first visit in this browser session
     if (typeof window !== 'undefined') {
@@ -56,7 +57,7 @@ export const PublicShowcase: React.FC<PublicShowcaseProps> = ({
   };
 
   return (
-    <div className="min-h-dvh bg-[#F9F7F2] text-[#111110] selection:bg-[#A68246]/20 font-sans antialiased">
+    <div className="min-h-dvh overflow-x-hidden bg-[#F9F7F2] text-[#111110] selection:bg-[#A68246]/20 font-sans antialiased">
       {/* 1. Grand Unveiling Reveal Animation (on QR scan or initial open) */}
       {showReveal && (
         <LaunchRevealIntro onComplete={handleRevealComplete} lang={lang} />
@@ -65,7 +66,7 @@ export const PublicShowcase: React.FC<PublicShowcaseProps> = ({
       {/* 2. Sticky Minimalist Editorial Navigation */}
       <ShowcaseNavbar
         lang={lang}
-        onToggleLang={() => setLang(lang === 'en' ? 'ta' : 'en')}
+        onToggleLang={toggleLanguage}
         onOpenConcierge={handleOpenGeneralConcierge}
         onReplayReveal={handleReplayReveal}
         loggedInRole={loggedInRole}

@@ -6,7 +6,9 @@ export interface CircuitItem {
   duration: string;
   durationTa: string;
   routeStops: string[];
+  routeStopsTa: string[];
   idealGroup: string;
+  idealGroupTa: string;
   highlightEn: string;
   highlightTa: string;
   terrainBadgeEn: string;
@@ -34,9 +36,9 @@ export const BRAND_CONFIG = {
   brandSubtitle: 'A New Era of Private Group Travel • Namakkal',
   brandTitleTamil: 'கருடா டிராவல்ஸ்',
   vehicleClass: '23-Seater Executive Tour Coach',
-  vehicleClassTamil: '23-சீட்டர் சொகுசு சுற்றுலா பேருந்து',
+  vehicleClassTamil: '23 நபர் சொகுசு ஏசி சுற்றுலா பஸ்',
   vehicleDesignation: 'Executive Push-Back Seating Coach',
-  vehicleDesignationTamil: 'ஆடம்பர புஷ்-பேக் இருக்கைகள் கொண்ட பிரீமியம் வாகனம்',
+  vehicleDesignationTamil: 'சாய்ந்து அமரும் சொகுசு புஷ்-பேக் இருக்கைகள்',
   registrationNumber: 'TN 37 AW 6052',
   baseHubs: 'Namakkal & Tiruchengode, Tamil Nadu',
   baseHubsTamil: 'நாமக்கல் & திருச்செங்கோடு, தமிழ்நாடு',
@@ -174,13 +176,15 @@ export const SIGNATURE_CIRCUITS: CircuitItem[] = [
     id: 'kerala-ghats',
     category: 'kerala',
     titleEn: 'Western Ghats & God’s Own Country',
-    titleTa: 'மேற்குத் தொடர்ச்சி மலை & கேரளா சர்க்கியூட்',
+    titleTa: 'கேரளா & மலைப்பாதை சுற்றுலா',
     duration: '4 to 7 Days',
     durationTa: '4 முதல் 7 நாட்கள்',
     routeStops: ['Namakkal', 'Munnar Tea Hills', 'Vagamon Pine Forest', 'Thekkady Periyar Lake', 'Alleppey Backwaters', 'Cochin Marine Drive'],
+    routeStopsTa: ['நாமக்கல்', 'மூணார் மலை', 'வாகமண்', 'தேக்கடி', 'ஆலப்புழா படகு', 'கொச்சி'],
     idealGroup: '15 – 23 Passengers (Family & Friends)',
+    idealGroupTa: '15 – 23 நபர்கள் (குடும்பம் & நண்பர்கள்)',
     highlightEn: 'Pristine misty mountain switchbacks driven by a ghats-experienced owner-chauffeur. Push-back seating ensures absolute relaxation through all 40+ hairpin bends.',
-    highlightTa: 'மலைப்பாதைகளில் நீண்ட கால அனுபவமிக்க ஓட்டுனர். 40+ கொண்டை ஊசி வளைவுகளிலும் அசையாத சொகுசு புஷ்-பேக் இருக்கைகள்.',
+    highlightTa: 'மலைப்பாதைகளில் நீண்ட கால அனுபவமிக்க ஓட்டுநர். 40+ கொண்டை ஊசி வளைவுகளிலும் சோர்வில்லாத சொகுசு புஷ்-பேக் இருக்கைகள்.',
     terrainBadgeEn: 'Misty Ghat Roads & Waterways',
     terrainBadgeTa: 'குளிர்ந்த மலைப்பாதை & படகு இல்லம்',
     recommendedDays: 5,
@@ -189,30 +193,39 @@ export const SIGNATURE_CIRCUITS: CircuitItem[] = [
     id: 'temple-yatra',
     category: 'temple',
     titleEn: 'Sacred South Temple Darshan Yatra',
-    titleTa: 'புனித தென்னிந்திய ஆன்மீக யாத்திரை',
+    titleTa: 'தென்னிந்திய ஆன்மீக கோவில் யாத்திரை',
     duration: '3 to 6 Days',
     durationTa: '3 முதல் 6 நாட்கள்',
     routeStops: ['Namakkal / Tiruchengode', 'Tirupati Balaji', 'Sabarimala Sannidhanam', 'Madurai Meenakshi', 'Rameswaram Agnitheertham', 'Kanyakumari Sunset'],
+    routeStopsTa: ['நாமக்கல் / திருச்செங்கோடு', 'திருப்பதி', 'சபரிமலை', 'மதுரை மீனாட்சி', 'ராமேஸ்வரம்', 'கன்னியாகுமரி'],
     idealGroup: '18 – 23 Devotees & Families',
+    idealGroupTa: '18 – 23 பக்தர்கள் & குடும்பத்தினர்',
     highlightEn: 'Thoughtfully planned for elderly parents and multi-generational families. Abundant rear luggage bay easily stores irumudi, pooja offerings, and pilgrim baggage.',
-    highlightTa: 'பெரியவர்கள் சிரமமின்றி பயணிக்க ஏற்ற வசதி. இருமுடி, பூஜை பொருட்கள் மற்றும் அனைத்து உடமைகளையும் வைக்க விசாலமான லக்கேஜ் அறை.',
+    highlightTa: 'பெரியவர்கள் சிரமமின்றி பயணிக்க ஏற்ற வசதி. இருமுடி, பூஜை பொருட்கள் மற்றும் பைகளை வைக்க விசாலமான பின்புற லக்கேஜ் அறை.',
     terrainBadgeEn: 'Devotional Pilgrim Circuit',
-    terrainBadgeTa: 'தெய்வீக ஆன்மீக யாத்திரை',
+    terrainBadgeTa: 'புனித ஆன்மீக யாத்திரை',
     recommendedDays: 4,
   },
   {
     id: 'wedding-corporate',
     category: 'corporate',
     titleEn: 'Wedding Entourage & Corporate Retreats',
-    titleTa: 'திருமண உறவினர்கள் & கார்ப்பரேட் பயணம்',
+    titleTa: 'திருமண விசேஷம் & அலுவலக குழுப் பயணம்',
     duration: '1 to 4 Days',
     durationTa: '1 முதல் 4 நாட்கள்',
     routeStops: ['Namakkal', 'Salem / Erode', 'Coimbatore Junction', 'Trichy International Airport', 'Bengaluru Hub'],
+    routeStopsTa: ['நாமக்கல்', 'சேலம் / ஈரோடு', 'கோயம்புத்தூர்', 'திருச்சி', 'பெங்களூரு'],
     idealGroup: '15 – 23 VIP Guests & Executives',
+    idealGroupTa: '15 – 23 உறவினர்கள் & சிறப்பு விருந்தினர்கள்',
     highlightEn: 'Punctual, spotless VIP fleet presentation. Ideal for transporting wedding guests between venues or executive corporate team outings with zero coordination stress.',
-    highlightTa: 'நேரந்தவறாத சேவை, பளபளக்கும் தூய்மையான வாகனம். திருமண விருந்தினர் அழைப்பு மற்றும் கார்ப்பரேட் குழு பயணத்திற்கு மிகச் சிறந்த தேர்வு.',
+    highlightTa: 'சரியான நேரத்திற்கு வரும் சுத்தமான சொகுசு பஸ். திருமண விருந்தினர்கள் மற்றும் குழு பயணத்திற்கு மிகச் சிறந்த தேர்வு.',
     terrainBadgeEn: 'VIP Expressway & City Transfers',
-    terrainBadgeTa: 'விஐபி அதிவிரைவுச் சாலை பயணம்',
+    terrainBadgeTa: 'விசேஷம் & நகரப் பயணம்',
     recommendedDays: 2,
   },
 ];
+
+export const QUICK_DESTINATIONS = {
+  ta: ['மூணார் - கேரளா', 'திருப்பதி', 'சபரிமலை', 'ராமேஸ்வரம் - மதுரை', 'ஊட்டி / கொடைக்கானல்', 'திருமண விசேஷம்'],
+  en: ['Munnar - Kerala', 'Tirupati', 'Sabarimala', 'Rameswaram - Madurai', 'Ooty / Kodaikanal', 'Wedding Event'],
+};
