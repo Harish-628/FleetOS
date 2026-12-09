@@ -4,7 +4,7 @@ import { DriverDashboard } from './features/driver/DriverDashboard';
 import { AdminPortal } from './features/admin/AdminPortal';
 import { UnifiedLogin } from './features/auth/UnifiedLogin';
 import { DriverQrModal } from './components/DriverQrModal';
-import { PublicShowcase } from './features/showcase/PublicShowcase';
+import { LaunchShowcase } from './features/launch/LaunchShowcase';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { ThemeProvider } from './hooks/useTheme';
 import { api, type DriverSession } from './lib/api';
@@ -104,7 +104,7 @@ export function AppContent() {
   // 1. PUBLIC SHOWCASE ROUTE (Default at /)
   if (currentRoute === 'public') {
     return (
-      <PublicShowcase
+      <LaunchShowcase
         onOpenCrewLogin={handleOpenCrewPortal}
         loggedInRole={sessionRole}
         onNavigateToConsole={handleNavigateToConsole}

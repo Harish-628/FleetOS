@@ -32,9 +32,9 @@ export interface CoachSpecCategory {
 }
 
 export const BRAND_CONFIG = {
-  brandName: 'VINOTH TRAVELS',
+  brandName: 'GARUDA TRAVELS',
   brandSubtitle: 'A New Era of Private Group Travel • Namakkal',
-  brandTitleTamil: 'வினோத் டிராவல்ஸ்',
+  brandTitleTamil: 'கருடா டிராவல்ஸ்',
   vehicleClass: '23-Seater Executive Tour Coach',
   vehicleClassTamil: '23 நபர் சொகுசு ஏசி சுற்றுலா பஸ்',
   vehicleDesignation: 'Executive Push-Back Seating Coach',
