@@ -167,13 +167,13 @@ export const Coach3DModel: React.FC<Coach3DModelProps> = ({ scrollProgress }) =>
         lookY = 1.3;
         lookZ = 0;
       } else {
-        // Chapter 04: Smoothly orbit AROUND the outside to Rear-Three-Quarter Luggage View
+        // Chapter 04: Rear-three-quarter Luggage & Roof Carrier Showcase
         const t = (p - 0.65) / 0.2;
-        theta = THREE.MathUtils.lerp(1.15, 2.52, t);
-        radius = THREE.MathUtils.lerp(7.2, 7.6, t);
-        height = THREE.MathUtils.lerp(4.4, 2.25, t);
-        lookY = 1.25;
-        lookZ = THREE.MathUtils.lerp(0, -1.4, t);
+        theta = THREE.MathUtils.lerp(2.25, 2.78, t);
+        radius = THREE.MathUtils.lerp(8.6, 9.0, t);
+        height = THREE.MathUtils.lerp(2.8, 2.2, t);
+        lookY = 0.75;
+        lookZ = -1.1;
       }
 
       desiredCamPos.current.set(
@@ -221,13 +221,13 @@ export const Coach3DModel: React.FC<Coach3DModelProps> = ({ scrollProgress }) =>
         <OrbitControls
           enableZoom={false}
           enablePan={false}
-          minDistance={7.5}
-          maxDistance={10}
+          minDistance={9.2}
+          maxDistance={12}
           autoRotate
           autoRotateSpeed={0.85}
           minPolarAngle={Math.PI / 4}
-          maxPolarAngle={Math.PI / 2.1}
-          target={[0, 1.15, 0]}
+          maxPolarAngle={Math.PI / 2.15}
+          target={[0, 0.65, 0]}
         />
       )}
 
