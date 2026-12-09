@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { LaunchRevealIntro } from './components/LaunchRevealIntro';
 import { ShowcaseNavbar } from './components/ShowcaseNavbar';
 import { ShowcaseHero } from './components/ShowcaseHero';
+import { ScrollExperienceSection } from './components/ScrollExperienceSection';
 import { CoachGallerySection } from './components/CoachGallerySection';
 import { CoachBlueprintSection } from './components/CoachBlueprintSection';
 import { SignatureCircuitsSection } from './components/SignatureCircuitsSection';
@@ -10,7 +11,6 @@ import { TrustAndTestimonialsSection } from './components/TrustAndTestimonialsSe
 import { CharterConciergeDrawer } from './components/CharterConciergeDrawer';
 import { MobileActionBar } from './components/MobileActionBar';
 import { ShowcaseFooter } from './components/ShowcaseFooter';
-import { useLanguage } from '../../i18n/LanguageContext';
 import type { CircuitItem } from '../../config/brandConfig';
 
 interface PublicShowcaseProps {
@@ -24,7 +24,7 @@ export const PublicShowcase: React.FC<PublicShowcaseProps> = ({
   loggedInRole,
   onNavigateToConsole,
 }) => {
-  const { language: lang, toggleLanguage } = useLanguage();
+  const [lang, setLang] = useState<'en' | 'ta'>('en');
   const [showReveal, setShowReveal] = useState<boolean>(() => {
     // Check if URL has ?launch=1 or if first visit in this browser session
     if (typeof window !== 'undefined') {
@@ -59,7 +59,7 @@ export const PublicShowcase: React.FC<PublicShowcaseProps> = ({
   };
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-[#F9F7F2] text-[#111110] selection:bg-[#A68246]/20 font-sans antialiased">
+    <div className="min-h-dvh overflow-x-clip bg-[#F9F7F2] text-[#111110] selection:bg-[#A68246]/20 font-sans antialiased">
       {/* 1. Grand Unveiling Reveal Animation (on QR scan or initial open) */}
       {showReveal && (
         <LaunchRevealIntro onComplete={handleRevealComplete} lang={lang} />
@@ -68,7 +68,7 @@ export const PublicShowcase: React.FC<PublicShowcaseProps> = ({
       {/* 2. Sticky Minimalist Editorial Navigation */}
       <ShowcaseNavbar
         lang={lang}
-        onToggleLang={toggleLanguage}
+        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'ta' : 'en'))}
         onOpenConcierge={handleOpenGeneralConcierge}
         onReplayReveal={handleReplayReveal}
         loggedInRole={loggedInRole}
@@ -78,6 +78,12 @@ export const PublicShowcase: React.FC<PublicShowcaseProps> = ({
       <main className="flex-1 flex flex-col">
         {/* 3. Hero Section (Smoked Obsidian #111110 with Featured Coach Photography) */}
         <ShowcaseHero
+          lang={lang}
+          onOpenConcierge={handleOpenGeneralConcierge}
+        />
+
+        {/* 4. Sticky Scroll-Locked Storytelling Stage ("The Garuda Experience") */}
+        <ScrollExperienceSection
           lang={lang}
           onOpenConcierge={handleOpenGeneralConcierge}
         />

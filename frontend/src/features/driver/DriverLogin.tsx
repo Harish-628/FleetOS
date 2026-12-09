@@ -9,7 +9,7 @@ interface DriverLoginProps {
 }
 
 export const DriverLogin: React.FC<DriverLoginProps> = ({ onLoginSuccess }) => {
-  const { t } = useLanguage();
+  const { t, setLanguage } = useLanguage();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -25,6 +25,7 @@ export const DriverLogin: React.FC<DriverLoginProps> = ({ onLoginSuccess }) => {
 
     try {
       const session = await api.driverLogin(username.trim(), password);
+      setLanguage(session?.username?.toLowerCase() === 'senthilraja' ? 'ta' : 'en');
       triggerDriverHaptic([60, 40]);
       onLoginSuccess(session);
     } catch (err: any) {

@@ -9,7 +9,7 @@ interface UnifiedLoginProps {
 }
 
 export const UnifiedLogin: React.FC<UnifiedLoginProps> = ({ onLoginSuccess }) => {
-  const { t } = useLanguage();
+  const { t, setLanguage } = useLanguage();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -31,11 +31,13 @@ export const UnifiedLogin: React.FC<UnifiedLoginProps> = ({ onLoginSuccess }) =>
       if (isAdminTarget) {
         // Authenticate via Admin portal login
         await api.login(cleanUser, password);
+        setLanguage('en');
         triggerDriverHaptic([60, 40]);
         onLoginSuccess('admin');
       } else {
         // Authenticate via Driver Cockpit login (handles offline fallback for senthilraja)
         const session = await api.driverLogin(cleanUser, password);
+        setLanguage(session?.username?.toLowerCase() === 'senthilraja' ? 'ta' : 'en');
         triggerDriverHaptic([60, 40]);
         onLoginSuccess('driver', session);
       }

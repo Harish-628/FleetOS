@@ -5,9 +5,9 @@ import { AdminPortal } from './features/admin/AdminPortal';
 import { UnifiedLogin } from './features/auth/UnifiedLogin';
 import { DriverQrModal } from './components/DriverQrModal';
 import { PublicShowcase } from './features/showcase/PublicShowcase';
-import { LanguageProvider } from './i18n/LanguageContext';
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { ThemeProvider } from './hooks/useTheme';
-import { api } from './lib/api';
+import { api, type DriverSession } from './lib/api';
 
 type RouteView = 'public' | 'driver' | 'admin' | 'login';
 
@@ -31,6 +31,7 @@ export function AppContent() {
 
   const [currentRoute, setCurrentRoute] = useState<RouteView>(parseCurrentRoute);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const { setLanguage } = useLanguage();
 
   // Synchronize hash changes and location routing
   useEffect(() => {
@@ -55,7 +56,13 @@ export function AppContent() {
     };
   }, []);
 
-  const handleLoginSuccess = (role: 'driver' | 'admin') => {
+  const handleLoginSuccess = (role: 'driver' | 'admin', session?: DriverSession) => {
+    const activeDriver = session?.username || api.getDriverSession()?.username;
+    if (role === 'driver' && activeDriver?.toLowerCase() === 'senthilraja') {
+      setLanguage('ta');
+    } else {
+      setLanguage('en');
+    }
     setSessionRole(role);
     setCurrentRoute(role);
     window.location.hash = role;

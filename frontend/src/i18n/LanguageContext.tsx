@@ -18,7 +18,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const saved = localStorage.getItem(STORAGE_KEY) as Language;
       if (saved === 'en' || saved === 'ta') return saved;
     }
-    return 'ta';
+    return 'en';
   });
 
   const setLanguage = (lang: Language) => {
