@@ -123,15 +123,15 @@ export function AppContent() {
       />
 
       {/* Sub-bar with shortcut back to Public Showcase */}
-      <div className="bg-slate-100 dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 px-4 py-1.5 text-xs font-mono flex items-center justify-between">
-        <span className="text-slate-500 dark:text-zinc-400">
-          FleetOS Internal Console • <strong className="text-amber-600 dark:text-amber-400">TN37AW6052</strong>
+      <div className="bg-slate-100 dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 px-3 sm:px-4 py-1.5 text-[11px] font-mono flex items-center justify-between gap-2">
+        <span className="text-slate-500 dark:text-zinc-400 truncate">
+          FleetOS • <strong className="text-amber-600 dark:text-amber-400">TN37AW6052</strong>
         </span>
         <button
           onClick={handleReturnToPublic}
-          className="text-teal-700 dark:text-teal-400 hover:underline font-semibold flex items-center space-x-1"
+          className="text-teal-700 dark:text-teal-400 hover:underline font-semibold whitespace-nowrap shrink-0"
         >
-          <span>← View Public Launch Website</span>
+          ← Public Site
         </button>
       </div>
 

@@ -661,7 +661,6 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
             <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
               {language === 'ta' ? 'தற்போது பயணம் எதுவும் இல்லை' : 'No Active Trip in Progress'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">{t.startTripSubheading}</p>
           </div>
         )}
       </div>
@@ -730,9 +729,11 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
               </div>
               <div>
                 <div className="text-sm font-bold text-slate-900 dark:text-zinc-100">{t.tabTripStart}</div>
-                <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">
-                  {activeTrip ? `${activeTrip.customer_name} (${activeTrip.start_km} KM)` : t.stepIndicator(1, 3)}
-                </div>
+                {activeTrip && (
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">
+                    {activeTrip.customer_name} ({activeTrip.start_km} KM)
+                  </div>
+                )}
               </div>
             </div>
             <ChevronRight className={`w-4 h-4 text-slate-400 transform transition ${activeWorkflowStep === 1 ? 'rotate-90' : ''}`} />
@@ -891,7 +892,6 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
                       onChange={setStartKm}
                       type="number"
                       placeholder={t.startKmPlaceholder}
-                      helpText={t.startKmHelp}
                       required
                       fontMono
                     />
@@ -932,7 +932,6 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">{t.fuelStopSubheading}</div>
               </div>
             </div>
             <ChevronRight className={`w-4 h-4 text-slate-400 transform transition ${activeWorkflowStep === 2 ? 'rotate-90' : ''}`} />
@@ -1083,7 +1082,6 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
               </div>
               <div>
                 <div className="text-sm font-bold text-slate-900 dark:text-zinc-100">{t.tabTripEnd}</div>
-                <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">{t.finishTripSubheading}</div>
               </div>
             </div>
             <ChevronRight className={`w-4 h-4 text-slate-400 transform transition ${activeWorkflowStep === 3 ? 'rotate-90' : ''}`} />
