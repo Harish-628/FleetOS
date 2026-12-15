@@ -48,7 +48,7 @@ export const FloatingExpenseLogger: React.FC<FloatingExpenseLoggerProps> = ({
   lang,
   onExpenseChanged,
 }) => {
-  const [speechLang, setSpeechLang] = useState<'en-IN' | 'ta-IN'>(lang === 'ta' ? 'ta-IN' : 'en-IN');
+  const speechLang: 'en-IN' | 'ta-IN' = lang === 'ta' ? 'ta-IN' : 'en-IN';
   const [isListening, setIsListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
@@ -64,10 +64,6 @@ export const FloatingExpenseLogger: React.FC<FloatingExpenseLoggerProps> = ({
   const [toastItem, setToastItem] = useState<LocalTripExpense | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const recognitionRef = useRef<any>(null);
-
-  useEffect(() => {
-    setSpeechLang(lang === 'ta' ? 'ta-IN' : 'en-IN');
-  }, [lang]);
 
   useEffect(() => {
     return () => {
@@ -270,16 +266,6 @@ export const FloatingExpenseLogger: React.FC<FloatingExpenseLoggerProps> = ({
 
       {/* Floating Thumb-Reachable Action Cluster (Above Mobile Bottom Nav) */}
       <div className="fixed bottom-20 md:bottom-6 right-4 z-40 flex items-center space-x-2">
-        {/* Speech Language Quick Pill (EN / தமிழ்) */}
-        <button
-          type="button"
-          onClick={() => setSpeechLang((prev) => (prev === 'en-IN' ? 'ta-IN' : 'en-IN'))}
-          className="h-10 px-2.5 rounded-full bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 text-xs font-mono font-bold text-slate-800 dark:text-zinc-100 shadow-md"
-          title="Voice input language"
-        >
-          {speechLang === 'ta-IN' ? 'தமிழ்' : 'EN'}
-        </button>
-
         {/* 2-Tap Offline Quick Add (+) Fallback */}
         <button
           type="button"

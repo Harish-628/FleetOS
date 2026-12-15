@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../hooks/useTheme';
 import { useSyncStatus } from '../services/useSyncStatus';
 import { NotificationBellButton } from './AdvanceTourNotificationBanner';
+import { api } from '../lib/api';
 
 interface HeaderProps {
   currentView?: 'driver' | 'admin' | null;
@@ -22,6 +23,7 @@ export const CockpitHeader: React.FC<HeaderProps> = ({
   const { t, toggleLanguage } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const { isOnline, isSyncing, queuedCount, flushSync } = useSyncStatus();
+  const isSenthilraja = currentView === 'driver' && api.getDriverSession()?.username?.toLowerCase() === 'senthilraja';
 
   return (
     <header className="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 transition-colors duration-150 sticky top-0 z-40">
@@ -97,22 +99,24 @@ export const CockpitHeader: React.FC<HeaderProps> = ({
               </div>
             )}
 
-            {/* Theme Toggle (Sun / Moon) */}
-            <button
-              onClick={() => {
-                triggerDriverHaptic([25]);
-                toggleTheme();
-              }}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center transition active:scale-95 cursor-pointer shadow-2xs"
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-slate-700" />
-              )}
-            </button>
+            {/* Theme Toggle (Sun / Moon) - hidden for senthilraja */}
+            {!isSenthilraja && (
+              <button
+                onClick={() => {
+                  triggerDriverHaptic([25]);
+                  toggleTheme();
+                }}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center transition active:scale-95 cursor-pointer shadow-2xs"
+                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              >
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <Moon className="w-4 h-4 text-slate-700" />
+                )}
+              </button>
+            )}
 
             {/* Language Toggle Pill */}
             <button

@@ -12,7 +12,6 @@ import {
   Clock,
   Crown,
   User as UserIcon,
-  LogOut,
   CalendarDays,
   ChevronRight,
   Calendar,
@@ -550,16 +549,17 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
 
   const isOwner = Boolean(driverSession.is_owner_driver ?? (driverSession.username === 'senthilraja'));
 
-  const handleDriverLogout = () => {
-    triggerDriverHaptic([40]);
-    api.clearDriverSession();
-    setDriverSessionState(null);
-    if (onLogout) onLogout();
+  const handleSelectWorkflowStep = (step: 1 | 2 | 3) => {
+    triggerDriverHaptic([30]);
+    setActiveWorkflowStep(step);
+    requestAnimationFrame(() => {
+      document.getElementById('driver-workflow-deck')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   const renderSidebarContent = () => (
     <div className="space-y-4">
-      {/* Driver Account & Quick Actions Bar */}
+      {/* Driver Account Bar (clean, no duplicate calendar or logout) */}
       <div className="p-3.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl flex items-center justify-between text-xs font-mono shadow-xs">
         <div className="flex items-center space-x-2.5 min-w-0">
           <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
@@ -577,26 +577,9 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
           </div>
         </div>
 
-        <div className="flex items-center space-x-1.5 shrink-0">
-          <button
-            onClick={() => {
-              triggerDriverHaptic([30]);
-              setIsMonthCalendarOpen(true);
-            }}
-            className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 transition flex items-center space-x-1 cursor-pointer"
-            title={t.fullMonthCalendarTitle}
-          >
-            <CalendarDays className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span className="text-[11px] font-bold">{language === 'ta' ? 'காலண்டர்' : 'Tamil Cal'}</span>
-          </button>
-          <button
-            onClick={handleDriverLogout}
-            className="min-h-[36px] min-w-[36px] p-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-900/50 transition flex items-center justify-center cursor-pointer"
-            title={t.driverLogoutBtn}
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
+        <span className="px-2 py-1 rounded-md bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[11px] font-bold text-amber-700 dark:text-amber-400 shrink-0">
+          TN37AW6052
+        </span>
       </div>
 
       {/* Vehicle Telemetry & Duty Banner */}
@@ -704,11 +687,11 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
       {/* 5-Day Upcoming Tour Notification Banner */}
       <AdvanceTourNotificationBanner />
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 pb-28 md:pb-12 w-full">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 pb-36 md:pb-24 w-full">
         {/* Responsive Desktop 2-Column Grid / Mobile Single Column */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Main Flight Deck: 3-Phase Driver Workflow (8 cols on desktop) */}
-          <div className="lg:col-span-8 space-y-4 order-2 lg:order-1">
+          <div id="driver-workflow-deck" className="lg:col-span-8 space-y-4 order-2 lg:order-1 scroll-mt-20">
             {/* 3-PHASE DRIVER WORKFLOW ACCORDIONS */}
             <div className="space-y-4">
         {/* PHASE 1: START TRIP & SLOT PICKER */}
@@ -1241,30 +1224,31 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
         </div>
       </div>
 
-      {/* Active Trip Itemized Expenses & Live Billing Calculator */}
-      {activeTrip && (
-        <div className="space-y-4">
-          <ItemizedExpenseTimeline
-            expenses={tripExpenses}
-            lang={language}
-            onDelete={handleDeleteTripExpense}
-          />
-          <BillingBalanceCalculator
-            values={billingValues}
-            totalDiesel={
-              tripExpenses.filter((e) => e.category === 'diesel').reduce((s, e) => s + e.amount, 0) +
-              fuelReceipts.reduce((s, r) => s + r.amount_inr, 0)
-            }
-            totalToll={tripExpenses.filter((e) => e.category === 'toll').reduce((s, e) => s + e.amount, 0)}
-            totalParking={tripExpenses.filter((e) => e.category === 'parking').reduce((s, e) => s + e.amount, 0)}
-            totalOther={tripExpenses.filter((e) => e.category === 'other').reduce((s, e) => s + e.amount, 0)}
-            lang={language}
-            showNetProfit={false}
-            onChange={setBillingValues}
-            onSave={handleSaveDriverBilling}
-            isSaving={isSavingBilling}
-          />
-        </div>
+      {/* Active Trip Section Content (Organized cleanly per active tab) */}
+      {activeTrip && activeWorkflowStep === 2 && (
+        <ItemizedExpenseTimeline
+          expenses={tripExpenses}
+          lang={language}
+          onDelete={handleDeleteTripExpense}
+        />
+      )}
+
+      {activeTrip && activeWorkflowStep === 3 && (
+        <BillingBalanceCalculator
+          values={billingValues}
+          totalDiesel={
+            tripExpenses.filter((e) => e.category === 'diesel').reduce((s, e) => s + e.amount, 0) +
+            fuelReceipts.reduce((s, r) => s + r.amount_inr, 0)
+          }
+          totalToll={tripExpenses.filter((e) => e.category === 'toll').reduce((s, e) => s + e.amount, 0)}
+          totalParking={tripExpenses.filter((e) => e.category === 'parking').reduce((s, e) => s + e.amount, 0)}
+          totalOther={tripExpenses.filter((e) => e.category === 'other').reduce((s, e) => s + e.amount, 0)}
+          lang={language}
+          showNetProfit={false}
+          onChange={setBillingValues}
+          onSave={handleSaveDriverBilling}
+          isSaving={isSavingBilling}
+        />
       )}
     </div>
 
@@ -1279,10 +1263,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
       <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-zinc-900/95 border-t border-slate-200 dark:border-zinc-800 pb-safe md:hidden shadow-lg backdrop-blur-xs">
         <div className="grid grid-cols-4 h-14">
           <button
-            onClick={() => {
-              triggerDriverHaptic([30]);
-              setActiveWorkflowStep(1);
-            }}
+            onClick={() => handleSelectWorkflowStep(1)}
             className={`min-h-[48px] flex flex-col items-center justify-center transition active:scale-95 ${
               activeWorkflowStep === 1
                 ? 'text-teal-700 dark:text-teal-400 font-bold'
@@ -1294,10 +1275,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
           </button>
 
           <button
-            onClick={() => {
-              triggerDriverHaptic([30]);
-              setActiveWorkflowStep(2);
-            }}
+            onClick={() => handleSelectWorkflowStep(2)}
             className={`min-h-[48px] flex flex-col items-center justify-center relative transition active:scale-95 ${
               activeWorkflowStep === 2
                 ? 'text-amber-600 dark:text-amber-400 font-bold'
@@ -1314,10 +1292,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
           </button>
 
           <button
-            onClick={() => {
-              triggerDriverHaptic([30]);
-              setActiveWorkflowStep(3);
-            }}
+            onClick={() => handleSelectWorkflowStep(3)}
             className={`min-h-[48px] flex flex-col items-center justify-center transition active:scale-95 ${
               activeWorkflowStep === 3
                 ? 'text-teal-700 dark:text-teal-400 font-bold'
