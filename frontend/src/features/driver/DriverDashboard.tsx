@@ -597,10 +597,6 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
             </div>
           </div>
         </div>
-
-        <span className="px-2 py-1 rounded-md bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[11px] font-bold text-amber-700 dark:text-amber-400 shrink-0">
-          TN37AW6052
-        </span>
       </div>
 
       {/* Vehicle Telemetry & Duty Banner */}
@@ -609,7 +605,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
           <div className="flex items-center space-x-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 tracking-wider uppercase font-mono">
-              {language === 'ta' ? 'பணியில் • TN37AW6052' : 'SHIFT ACTIVE • TN37AW6052'}
+              {language === 'ta' ? 'பணியில்' : 'SHIFT ACTIVE'}
             </span>
           </div>
           <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">

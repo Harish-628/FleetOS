@@ -230,8 +230,7 @@ export const UnifiedLogin: React.FC<UnifiedLoginProps> = ({ onLoginSuccess }) =>
 
         {/* Security / System Footer */}
         <div className="text-center text-[11px] text-slate-400 dark:text-zinc-500 font-mono space-y-1">
-          <div>Vinoth Travels Commercial Logistics ERP • TN37AW6052</div>
-          <div>Role-Based Access Control • Offline-Ready Field PWA</div>
+          <div>Vinoth Travels • 23-Seater Executive Coach</div>
         </div>
       </div>
     </div>
