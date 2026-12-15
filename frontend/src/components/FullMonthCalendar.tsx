@@ -686,31 +686,39 @@ export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
-                        {t.tourStartDateLabel} * ({formatLocalizedDate(startDateStr, language)})
+                        {t.tourStartDateLabel} *
                       </label>
-                      <input
-                        type="date"
-                        lang="en-GB"
-                        value={startDateStr}
-                        onChange={(e) => handleStartDateChange(e.target.value)}
-                        required
-                        className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
-                      />
+                      <div className="relative w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono flex items-center justify-between">
+                        <span className="tabular-nums">{formatLocalizedDate(startDateStr, language) || 'DD/MM/YYYY'}</span>
+                        <CalendarIcon className="w-4 h-4 text-slate-400 shrink-0" />
+                        <input
+                          type="date"
+                          value={startDateStr}
+                          onChange={(e) => handleStartDateChange(e.target.value)}
+                          required
+                          aria-label={t.tourStartDateLabel}
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        />
+                      </div>
                     </div>
 
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
-                        {t.tourEndDateLabel} * ({formatLocalizedDate(endDateStr, language)})
+                        {t.tourEndDateLabel} *
                       </label>
-                      <input
-                        type="date"
-                        lang="en-GB"
-                        value={endDateStr}
-                        min={startDateStr}
-                        onChange={(e) => handleEndDateChange(e.target.value)}
-                        required
-                        className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
-                      />
+                      <div className="relative w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono flex items-center justify-between">
+                        <span className="tabular-nums">{formatLocalizedDate(endDateStr, language) || 'DD/MM/YYYY'}</span>
+                        <CalendarIcon className="w-4 h-4 text-slate-400 shrink-0" />
+                        <input
+                          type="date"
+                          value={endDateStr}
+                          min={startDateStr}
+                          onChange={(e) => handleEndDateChange(e.target.value)}
+                          required
+                          aria-label={t.tourEndDateLabel}
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        />
+                      </div>
                     </div>
 
                     <div>
