@@ -5,6 +5,7 @@ import type { ExpenseCategory, LocalTripExpense } from '../db/fleet_db';
 interface ItemizedExpenseTimelineProps {
   expenses: LocalTripExpense[];
   lang: 'en' | 'ta';
+  extraDiesel?: number;
   onDelete?: (clientUuid: string) => void;
 }
 
@@ -38,6 +39,7 @@ const BADGE_STYLES: Record<ExpenseCategory, { labelEn: string; labelTa: string; 
 export const ItemizedExpenseTimeline: React.FC<ItemizedExpenseTimelineProps> = ({
   expenses,
   lang,
+  extraDiesel = 0,
   onDelete,
 }) => {
   const totals = expenses.reduce(
@@ -45,7 +47,7 @@ export const ItemizedExpenseTimeline: React.FC<ItemizedExpenseTimelineProps> = (
       acc[e.category] = (acc[e.category] || 0) + e.amount;
       return acc;
     },
-    { diesel: 0, toll: 0, parking: 0, other: 0 } as Record<ExpenseCategory, number>
+    { diesel: extraDiesel, toll: 0, parking: 0, other: 0 } as Record<ExpenseCategory, number>
   );
 
   return (

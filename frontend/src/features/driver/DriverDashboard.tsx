@@ -549,6 +549,27 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
 
   const isOwner = Boolean(driverSession.is_owner_driver ?? (driverSession.username === 'senthilraja'));
 
+  const combinedDieselBills = [
+    ...fuelReceipts.map((r) => ({
+      id: r.client_event_id,
+      amount: r.amount_inr,
+      liters: r.liters,
+      time: r.recorded_at,
+    })),
+    ...tripExpenses
+      .filter((e) => e.category === 'diesel')
+      .map((e) => ({
+        id: e.client_uuid,
+        amount: e.amount,
+        liters: e.liters,
+        time: e.logged_at,
+      })),
+  ].sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
+
+  const totalDieselBillsCount = combinedDieselBills.length;
+  const totalFuelReceiptsAmount = fuelReceipts.reduce((sum, r) => sum + r.amount_inr, 0);
+  const totalDieselAmount = combinedDieselBills.reduce((sum, d) => sum + d.amount, 0);
+
   const handleSelectWorkflowStep = (step: 1 | 2 | 3) => {
     triggerDriverHaptic([30]);
     setActiveWorkflowStep(step);
@@ -619,7 +640,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
                   {language === 'ta' ? 'டீசல் பில்' : 'Diesel Bills'}
                 </div>
                 <div className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-                  {fuelReceipts.length} {language === 'ta' ? 'பதிவு' : 'Logged'}
+                  {totalDieselBillsCount} {language === 'ta' ? 'பதிவு' : 'Logged'}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
@@ -627,7 +648,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
                   {language === 'ta' ? 'டீசல் மொத்தம்' : 'Fuel Total'}
                 </div>
                 <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 tabular-nums">
-                  ₹{fuelReceipts.reduce((sum, r) => sum + r.amount_inr, 0).toLocaleString()}
+                  ₹{totalDieselAmount.toLocaleString()}
                 </div>
               </div>
             </div>
@@ -646,7 +667,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
       </div>
 
       {/* Logged Fuel Receipts Vault Sidebar Preview (if any) */}
-      {fuelReceipts.length > 0 && (
+      {combinedDieselBills.length > 0 && (
         <div className="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xs space-y-3">
           <div className="flex items-center justify-between text-xs font-mono">
             <span className="font-semibold uppercase text-slate-700 dark:text-zinc-300 flex items-center space-x-1.5">
@@ -654,25 +675,25 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
               <span>{t.loggedReceiptsTitle}</span>
             </span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
-              {fuelReceipts.length}
+              {combinedDieselBills.length}
             </span>
           </div>
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-            {fuelReceipts.map((r) => (
+            {combinedDieselBills.map((r) => (
               <div
-                key={r.client_event_id}
+                key={r.id}
                 className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono"
               >
                 <div className="flex items-center space-x-2">
                   <span className="text-slate-900 dark:text-zinc-100 font-bold tabular-nums">
-                    ₹{r.amount_inr.toLocaleString()}
+                    ₹{r.amount.toLocaleString()}
                   </span>
                   {r.liters && (
                     <span className="text-slate-500 dark:text-zinc-400 tabular-nums">({r.liters} L)</span>
                   )}
                 </div>
                 <span className="text-[10px] text-slate-500 dark:text-zinc-400 tabular-nums">
-                  {new Date(r.recorded_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(r.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
             ))}
@@ -905,9 +926,9 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
               <div>
                 <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 flex items-center space-x-2">
                   <span>{t.tabFuelStop}</span>
-                  {fuelReceipts.length > 0 && (
+                  {totalDieselBillsCount > 0 && (
                     <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-500 text-white font-mono font-bold tabular-nums">
-                      {fuelReceipts.length}
+                      {totalDieselBillsCount}
                     </span>
                   )}
                 </div>
@@ -1017,24 +1038,24 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
                   </button>
 
                   {/* List of receipts already in binder for this trip */}
-                  {fuelReceipts.length > 0 && (
+                  {combinedDieselBills.length > 0 && (
                     <div className="mt-4 pt-3 border-t border-slate-200 dark:border-zinc-800">
                       <div className="text-xs font-mono uppercase text-slate-500 dark:text-zinc-400 mb-2 tabular-nums">
-                        {t.loggedReceiptsTitle} ({fuelReceipts.length})
+                        {t.loggedReceiptsTitle} ({combinedDieselBills.length})
                       </div>
                       <div className="space-y-2 max-h-40 overflow-y-auto">
-                        {fuelReceipts.map((r) => (
+                        {combinedDieselBills.map((r) => (
                           <div
-                            key={r.client_event_id}
+                            key={r.id}
                             className="flex items-center justify-between p-2 rounded-md bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono"
                           >
                             <div className="flex items-center space-x-2">
                               <Receipt className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                              <span className="text-slate-900 dark:text-zinc-100 font-bold tabular-nums">₹{r.amount_inr.toLocaleString()}</span>
+                              <span className="text-slate-900 dark:text-zinc-100 font-bold tabular-nums">₹{r.amount.toLocaleString()}</span>
                               {r.liters && <span className="text-slate-500 dark:text-zinc-400 tabular-nums">({r.liters} L)</span>}
                             </div>
                             <span className="text-[10px] text-slate-500 dark:text-zinc-400 tabular-nums">
-                              {new Date(r.recorded_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              {new Date(r.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
                         ))}
@@ -1229,6 +1250,7 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
         <ItemizedExpenseTimeline
           expenses={tripExpenses}
           lang={language}
+          extraDiesel={totalFuelReceiptsAmount}
           onDelete={handleDeleteTripExpense}
         />
       )}
@@ -1284,9 +1306,9 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
           >
             <Receipt className="w-4 h-4" />
             <span className="text-[10px] mt-0.5">{t.tabFuelStop}</span>
-            {fuelReceipts.length > 0 && (
+            {totalDieselBillsCount > 0 && (
               <span className="absolute top-1 right-5 px-1 py-0.2 text-[9px] font-bold rounded-full bg-amber-500 text-white tabular-nums">
-                {fuelReceipts.length}
+                {totalDieselBillsCount}
               </span>
             )}
           </button>
