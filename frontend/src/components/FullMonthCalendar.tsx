@@ -19,6 +19,7 @@ import { api, type CalendarEventItem, type BookingCalendarEventCreatePayload } f
 import { useLanguage } from '../i18n/LanguageContext';
 import { getMonthCalendarDays, type TamilDateInfo } from '../lib/tamilCalendar';
 import { triggerDriverHaptic, formatLocalizedDate, formatLocalizedDateTime } from '../lib/formatters';
+import { VoiceInputField } from './VoiceInputField';
 
 interface FullMonthCalendarProps {
   onClose?: () => void;
@@ -685,10 +686,11 @@ export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
-                        {t.tourStartDateLabel} *
+                        {t.tourStartDateLabel} * ({formatLocalizedDate(startDateStr, language)})
                       </label>
                       <input
                         type="date"
+                        lang="en-GB"
                         value={startDateStr}
                         onChange={(e) => handleStartDateChange(e.target.value)}
                         required
@@ -698,10 +700,11 @@ export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({
 
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
-                        {t.tourEndDateLabel} *
+                        {t.tourEndDateLabel} * ({formatLocalizedDate(endDateStr, language)})
                       </label>
                       <input
                         type="date"
+                        lang="en-GB"
                         value={endDateStr}
                         min={startDateStr}
                         onChange={(e) => handleEndDateChange(e.target.value)}
@@ -754,47 +757,32 @@ export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
-                      {t.tourTitleLabel} *
-                    </label>
-                    <input
-                      type="text"
-                      value={tourTitle}
-                      onChange={(e) => setTourTitle(e.target.value)}
-                      required
-                      placeholder={t.tourPlaceholder}
-                      className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
-                    />
-                  </div>
+                  <VoiceInputField
+                    label={t.tourTitleLabel}
+                    value={tourTitle}
+                    onChange={setTourTitle}
+                    placeholder={t.tourPlaceholder}
+                    required
+                    fontMono
+                  />
 
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
-                      {t.tourCustomerLabel} *
-                    </label>
-                    <input
-                      type="text"
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      required
-                      placeholder={t.customerPlaceholder}
-                      className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
-                    />
-                  </div>
+                  <VoiceInputField
+                    label={t.tourCustomerLabel}
+                    value={customerName}
+                    onChange={setCustomerName}
+                    placeholder={t.customerPlaceholder}
+                    required
+                    fontMono
+                  />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
-                        {t.tourDestinationLabel}
-                      </label>
-                      <input
-                        type="text"
-                        value={destination}
-                        onChange={(e) => setDestination(e.target.value)}
-                        placeholder={t.destinationPlaceholder}
-                        className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
-                      />
-                    </div>
+                    <VoiceInputField
+                      label={t.tourDestinationLabel}
+                      value={destination}
+                      onChange={setDestination}
+                      placeholder={t.destinationPlaceholder}
+                      fontMono
+                    />
 
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">

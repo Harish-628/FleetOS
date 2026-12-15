@@ -216,7 +216,8 @@ export interface LoginResponse {
   expires_in: number;
 }
 
-const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || '/api/v1';
+const rawApiBase = ((import.meta as any).env?.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '');
+const API_BASE = rawApiBase.endsWith('/api/v1') ? rawApiBase : `${rawApiBase}/api/v1`;
 
 // Token & Session Management
 const ADMIN_TOKEN_KEY = 'fleetos_admin_token';
