@@ -18,12 +18,56 @@ export interface TripApiItem {
   status: 'IN_PROGRESS' | 'COMPLETED';
   start_time: string;
   end_time?: string;
+  billing_mode?: 'per_km' | 'day_rent' | 'custom_package';
+  rate_per_km?: number;
+  day_rent_rate?: number;
+  num_days?: number;
+  custom_total_rent?: number;
+  include_toll_parking_in_bill?: boolean;
+  advance_amount?: number;
+  manual_total_km?: number;
+  booking_id?: string;
   total_fuel_amount_inr: number;
   total_fuel_liters: number;
   net_profit_inr: number;
   mileage_kmpl: number;
+  total_diesel?: number;
+  total_toll?: number;
+  total_parking?: number;
+  total_other_expenses?: number;
+  base_rent?: number;
+  total_customer_bill?: number;
+  balance_due?: number;
+  net_profit?: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface TripExpenseApiItem {
+  id: string;
+  trip_id: string;
+  client_uuid: string;
+  category: 'diesel' | 'toll' | 'parking' | 'other';
+  amount: number;
+  liters?: number;
+  note?: string;
+  receipt_url?: string;
+  logged_at: string;
+  created_at: string;
+}
+
+export interface TripBillingUpdatePayload {
+  billing_mode?: 'per_km' | 'day_rent' | 'custom_package';
+  rate_per_km?: number;
+  day_rent_rate?: number;
+  num_days?: number;
+  custom_total_rent?: number;
+  include_toll_parking_in_bill?: boolean;
+  advance_amount?: number;
+  driver_bata_inr?: number;
+  start_km?: number;
+  end_km?: number;
+  manual_total_km?: number;
 }
 
 export interface DriverSession {
@@ -65,6 +109,9 @@ export interface BookingCalendarEventCreatePayload {
   end_time: string;
   color_id?: string;
   status?: string;
+  billing_mode?: 'per_km' | 'day_rent' | 'custom_package';
+  agreed_rate?: number;
+  advance_amount?: number;
 }
 
 export interface FuelReceiptApiItem {
@@ -106,6 +153,9 @@ export interface CalendarEventItem {
   end_time: string;
   color_id: string; // "10" Green, "5" Yellow, "11" Red
   status: string;
+  billing_mode?: 'per_km' | 'day_rent' | 'custom_package';
+  agreed_rate?: number;
+  advance_amount?: number;
 }
 
 export interface TodayBookingSuggestion {
@@ -127,6 +177,9 @@ export interface DriverCalendarSlot {
   end_time: string;
   status: 'confirmed' | 'pending' | 'maintenance';
   color_id: string;
+  billing_mode?: 'per_km' | 'day_rent' | 'custom_package';
+  agreed_rate?: number;
+  advance_amount?: number;
 }
 
 
@@ -136,7 +189,7 @@ export interface SyncBatchPayload {
   sent_at: string;
   events: Array<{
     client_event_id: string;
-    event_type: 'TRIP_START' | 'FUEL_LOG' | 'TRIP_END';
+    event_type: 'TRIP_START' | 'FUEL_LOG' | 'TRIP_END' | 'EXPENSE_LOG';
     recorded_at: string;
     payload: Record<string, any>;
   }>;
@@ -487,6 +540,99 @@ export const api = {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.detail || `Sync batch failed: ${res.statusText}`);
+    }
+    return res.json();
+  },
+
+  async getTripExpenses(tripId: string): Promise<TripExpenseApiItem[]> {
+    const res = await driverFetch(`${API_BASE}/trips/${tripId}/expenses`);
+    if (!res.ok) throw new Error('Failed to fetch trip expenses');
+    return res.json();
+  },
+
+  async createTripExpense(
+    tripId: string,
+    payload: { client_uuid: string; category: 'diesel' | 'toll' | 'parking' | 'other'; amount: number; liters?: number; note?: string }
+  ): Promise<TripExpenseApiItem> {
+    const res = await driverFetch(`${API_BASE}/trips/${tripId}/expenses`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to save expense');
+    }
+    return res.json();
+  },
+
+  async deleteTripExpense(tripId: string, expenseId: string): Promise<void> {
+    const res = await driverFetch(`${API_BASE}/trips/${tripId}/expenses/${expenseId}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('Failed to delete expense');
+  },
+
+  async updateTripBilling(tripId: string, payload: TripBillingUpdatePayload): Promise<TripApiItem> {
+    const res = await driverFetch(`${API_BASE}/trips/${tripId}/billing`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to update trip billing');
+    }
+    return res.json();
+  },
+
+  async updateCalendarEvent(bookingId: string, data: Partial<BookingCalendarEventCreatePayload>): Promise<CalendarEventItem> {
+    const token = getAdminToken();
+    const session = getDriverSession();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    else if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
+    headers['X-Driver-Key'] = getDriverKey();
+
+    const res = await fetch(`${API_BASE}/bookings/${bookingId}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to update booking');
+    }
+    return res.json();
+  },
+
+  async deleteCalendarEvent(bookingId: string): Promise<void> {
+    const token = getAdminToken();
+    const session = getDriverSession();
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    else if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
+    headers['X-Driver-Key'] = getDriverKey();
+
+    const res = await fetch(`${API_BASE}/bookings/${bookingId}`, {
+      method: 'DELETE',
+      headers,
+    });
+    if (!res.ok) throw new Error('Failed to delete booking');
+  },
+
+  async startTripFromBooking(
+    bookingId: string,
+    payload: { start_km: number; driver_username?: string; client_event_id?: string }
+  ): Promise<TripApiItem> {
+    const res = await driverFetch(`${API_BASE}/bookings/${bookingId}/start-trip`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to start trip from booking');
     }
     return res.json();
   },

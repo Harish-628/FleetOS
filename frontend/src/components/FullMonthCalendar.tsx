@@ -11,6 +11,9 @@ import {
   Sparkles,
   Clock,
   ArrowRight,
+  Trash2,
+  Pencil,
+  Play,
 } from 'lucide-react';
 import { api, type CalendarEventItem, type BookingCalendarEventCreatePayload } from '../lib/api';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -20,6 +23,7 @@ import { triggerDriverHaptic, formatLocalizedDate, formatLocalizedDateTime } fro
 interface FullMonthCalendarProps {
   onClose?: () => void;
   isModal?: boolean;
+  onStartTripFromBooking?: (booking: CalendarEventItem) => void;
 }
 
 export interface DayEventMatch {
@@ -54,7 +58,11 @@ const calcDaysBetween = (startStr: string, endStr: string): number => {
   return Math.max(1, diffDays + 1);
 };
 
-export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({ onClose, isModal = false }) => {
+export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({
+  onClose,
+  isModal = false,
+  onStartTripFromBooking,
+}) => {
   const { t, language } = useLanguage();
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [events, setEvents] = useState<CalendarEventItem[]>([]);
@@ -69,6 +77,10 @@ export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({ onClose, i
   const [destination, setDestination] = useState('');
   const [phone, setPhone] = useState('');
   const [status, setStatus] = useState<'CONFIRMED' | 'INQUIRY' | 'MAINTENANCE'>('CONFIRMED');
+  const [billingMode, setBillingMode] = useState<'per_km' | 'day_rent' | 'custom_package'>('per_km');
+  const [agreedRate, setAgreedRate] = useState('25');
+  const [advanceAmount, setAdvanceAmount] = useState('0');
+  const [editingBookingId, setEditingBookingId] = useState<string | null>(null);
 
   const [startDateStr, setStartDateStr] = useState('');
   const [endDateStr, setEndDateStr] = useState('');
@@ -237,11 +249,19 @@ export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({ onClose, i
       end_time: end_dt.toISOString(),
       color_id: colorIdMap[status],
       status,
+      billing_mode: billingMode,
+      agreed_rate: parseFloat(agreedRate) || 0,
+      advance_amount: parseFloat(advanceAmount) || 0,
     };
 
     try {
-      await api.createCalendarEvent(payload);
+      if (editingBookingId) {
+        await api.updateCalendarEvent(editingBookingId, payload);
+      } else {
+        await api.createCalendarEvent(payload);
+      }
       await loadEvents();
+      setEditingBookingId(null);
       setIsBookingModalOpen(false);
       triggerDriverHaptic([80, 50, 80]);
     } catch (err: any) {
@@ -249,6 +269,35 @@ export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({ onClose, i
       triggerDriverHaptic([100, 50, 100]);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleEditExisting = (ev: CalendarEventItem) => {
+    setEditingBookingId(ev.id);
+    setTourTitle(ev.title);
+    setCustomerName(ev.customer_name);
+    setDestination(ev.destination || '');
+    setPhone(ev.phone || '');
+    const sDt = new Date(ev.start_time);
+    const eDt = new Date(ev.end_time);
+    const sStr = formatIsoDate(sDt);
+    const eStr = formatIsoDate(eDt);
+    setStartDateStr(sStr);
+    setEndDateStr(eStr);
+    setDurationDays(calcDaysBetween(sStr, eStr));
+    setBillingMode(ev.billing_mode || 'per_km');
+    setAgreedRate(String(ev.agreed_rate ?? 25));
+    setAdvanceAmount(String(ev.advance_amount ?? 0));
+    setFormError(null);
+  };
+
+  const handleDeleteBooking = async (bookingId: string) => {
+    try {
+      await api.deleteCalendarEvent(bookingId);
+      await loadEvents();
+      triggerDriverHaptic([40]);
+    } catch (err: any) {
+      setFormError(err?.message || 'Failed to delete booking');
     }
   };
 
@@ -554,6 +603,40 @@ export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({ onClose, i
                               <span>{t.phoneLabel}: {ev.phone}</span>
                             </div>
                           )}
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
+                            <div className="text-[11px] text-teal-700 dark:text-teal-400 font-bold tabular-nums">
+                              {ev.billing_mode || 'per_km'} • ₹{(ev.agreed_rate ?? 25).toLocaleString()} • Adv: ₹{(ev.advance_amount ?? 0).toLocaleString()}
+                            </div>
+                            <div className="flex items-center space-x-1.5">
+                              {onStartTripFromBooking && ev.status !== 'MAINTENANCE' && (
+                                <button
+                                  type="button"
+                                  onClick={() => onStartTripFromBooking(ev)}
+                                  className="px-2.5 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold flex items-center space-x-1"
+                                >
+                                  <Play className="w-3 h-3" />
+                                  <span>{language === 'ta' ? 'பயணம் தொடங்கு' : 'Start Trip'}</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleEditExisting(ev)}
+                                className="p-1.5 rounded bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-teal-600"
+                                title="Edit booking"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteBooking(ev.id)}
+                                className="p-1.5 rounded bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100"
+                                title="Delete booking"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       );
                     })}
@@ -727,20 +810,67 @@ export const FullMonthCalendar: React.FC<FullMonthCalendarProps> = ({ onClose, i
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
-                      {t.tourStatusLabel}
-                    </label>
-                    <select
-                      value={status}
-                      onChange={(e) => setStatus(e.target.value as any)}
-                      className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
-                    >
-                      <option value="CONFIRMED">🟢 {t.slotConfirmed} (Color 10)</option>
-                      <option value="INQUIRY">🟡 {t.slotPending} (Color 5)</option>
-                      <option value="MAINTENANCE">🔴 {t.slotMaintenance} (Color 11)</option>
-                    </select>
-                  </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
+                        {t.tourStatusLabel}
+                      </label>
+                      <select
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value as any)}
+                        className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
+                      >
+                        <option value="CONFIRMED">🟢 {t.slotConfirmed} (Color 10)</option>
+                        <option value="INQUIRY">🟡 {t.slotPending} (Color 5)</option>
+                        <option value="MAINTENANCE">🔴 {t.slotMaintenance} (Color 11)</option>
+                      </select>
+                    </div>
+
+                    {/* Billing Mode, Agreed Rate & Advance Paid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
+                          {language === 'ta' ? 'கட்டண முறை' : 'Billing Mode'}
+                        </label>
+                        <select
+                          value={billingMode}
+                          onChange={(e) => {
+                            const m = e.target.value as 'per_km' | 'day_rent' | 'custom_package';
+                            setBillingMode(m);
+                            if (m === 'per_km') setAgreedRate('25');
+                            else if (m === 'day_rent') setAgreedRate('6000');
+                          }}
+                          className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
+                        >
+                          <option value="per_km">Per KM</option>
+                          <option value="day_rent">Day Rent</option>
+                          <option value="custom_package">Custom Package</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
+                          {language === 'ta' ? 'ஒப்பந்த கட்டணம் (₹)' : 'Agreed Rate (₹)'}
+                        </label>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          value={agreedRate}
+                          onChange={(e) => setAgreedRate(e.target.value)}
+                          className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 dark:text-zinc-300 mb-1 font-mono">
+                          {language === 'ta' ? 'முன்பணம் (₹)' : 'Advance Paid (₹)'}
+                        </label>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          value={advanceAmount}
+                          onChange={(e) => setAdvanceAmount(e.target.value)}
+                          className="w-full p-2 text-base md:text-xs text-slate-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700 rounded-md font-mono"
+                        />
+                      </div>
+                    </div>
 
                   <div className="flex items-center space-x-3 pt-2">
                     <button

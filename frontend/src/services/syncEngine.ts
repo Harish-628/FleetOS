@@ -85,6 +85,9 @@ class SyncEngine {
             end_time: s.end_time,
             status: s.status,
             color_id: s.color_id,
+            billing_mode: s.billing_mode || 'per_km',
+            agreed_rate: s.agreed_rate ?? 25,
+            advance_amount: s.advance_amount ?? 0,
             cached_at: now,
           }));
           await db.calendarSlots.clear();
@@ -104,7 +107,7 @@ class SyncEngine {
    * Enqueues an offline mutation to Dexie sync_queue and triggers flush if online.
    */
   public async queueEvent(
-    eventType: 'TRIP_START' | 'FUEL_LOG' | 'TRIP_END',
+    eventType: 'TRIP_START' | 'FUEL_LOG' | 'TRIP_END' | 'EXPENSE_LOG',
     clientEventId: string,
     payload: Record<string, any>,
     recordedAt?: string
@@ -180,6 +183,11 @@ class SyncEngine {
 
           await db.fuel_receipts
             .where('client_event_id')
+            .equals(res.client_event_id)
+            .modify({ synced: true });
+
+          await db.trip_expenses
+            .where('client_uuid')
             .equals(res.client_event_id)
             .modify({ synced: true });
         }

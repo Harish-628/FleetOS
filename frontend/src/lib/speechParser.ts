@@ -31,7 +31,39 @@ const TAMIL_NUMBER_WORDS: Record<string, number> = {
   'எண்பது': 80,
   'தொண்ணூறு': 90,
   'நூறு': 100,
+  'நூற்று': 100,
+  'இருநூறு': 200,
+  'இருநூற்று': 200,
+  'முந்நூறு': 300,
+  'முந்நூற்று': 300,
+  'நானூறு': 400,
+  'நானூற்று': 400,
+  'ஐநூறு': 500,
+  'ஐநூற்று': 500,
+  'அறுநூறு': 600,
+  'அறுநூற்று': 600,
+  'எழுநூறு': 700,
+  'எழுநூற்று': 700,
+  'எண்ணூறு': 800,
+  'எண்ணூற்று': 800,
+  'தொள்ளாயிரம்': 900,
+  'தொள்ளாயிரத்து': 900,
   'ஆயிரம்': 1000,
+  'ஆயிரத்து': 1000,
+  'இரண்டாயிரம்': 2000,
+  'இரண்டாயிரத்து': 2000,
+  'ரெண்டாயிரம்': 2000,
+  'ரெண்டாயிரத்து': 2000,
+  'மூவாயிரம்': 3000,
+  'மூவாயிரத்து': 3000,
+  'நாலாயிரம்': 4000,
+  'நாலாயிரத்து': 4000,
+  'நான்காயிரம்': 4000,
+  'நான்காயிரத்து': 4000,
+  'ஐயாயிரம்': 5000,
+  'ஐயாயிரத்து': 5000,
+  'அஞ்சாயிரம்': 5000,
+  'அஞ்சாயிரத்து': 5000,
   'லட்சம்': 100000,
 };
 
@@ -142,4 +174,55 @@ export function parseSpokenText(transcript: string): string {
   return transcript
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+export type ParsedExpenseCategory = 'diesel' | 'toll' | 'parking' | 'other';
+
+export interface ParsedExpenseVoiceResult {
+  category: ParsedExpenseCategory;
+  amount: number;
+  note?: string;
+}
+
+/**
+ * Parses highway voice commands in English, Tanglish, or Tamil:
+ * - "diesel 4500", "4500 diesel", "fuel 3000", "டீசல் 4500", "டீசல் நாலாயிரத்து ஐநூறு"
+ * - "toll 650", "toll gate 120", "fastag 450", "டோல் 650", "டோல்கேட் 200"
+ * - "parking 150", "stand 100", "பார்க்கிங் 200"
+ * - "food 300", "wash 500", "cleaner 400", or any spoken expense fallback
+ */
+export function parseExpenseVoiceCommand(transcript: string): ParsedExpenseVoiceResult | null {
+  if (!transcript || !transcript.trim()) return null;
+  const lower = transcript.toLowerCase().trim();
+
+  const amountVal = parseSpokenNumber(lower);
+  if (amountVal === '' || amountVal <= 0) return null;
+
+  let category: ParsedExpenseCategory = 'other';
+  if (/(diesel|fuel|bunk|pump|petrol|டீசல்|பெட்ரோல்|பங்க்)/i.test(lower)) {
+    category = 'diesel';
+  } else if (/(toll|fastag|tollgate|toll gate|டோல்|சுங்கம்|சுங்கச்சாவடி)/i.test(lower)) {
+    category = 'toll';
+  } else if (/(parking|stand|பார்க்கிங்|நிறுத்தம்)/i.test(lower)) {
+    category = 'parking';
+  }
+
+  // Extract a short clean note if category is 'other' (e.g. "food", "wash", "cleaner")
+  let note: string | undefined;
+  if (category === 'other') {
+    const cleanedNote = lower
+      .replace(/\d+(\.\d+)?/g, '')
+      .replace(/(rupees|rupee|rs\.?|inr|ரூபாய்|ரூ)/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (cleanedNote) {
+      note = cleanedNote.slice(0, 60);
+    }
+  }
+
+  return {
+    category,
+    amount: Math.round(amountVal * 100) / 100,
+    note,
+  };
 }

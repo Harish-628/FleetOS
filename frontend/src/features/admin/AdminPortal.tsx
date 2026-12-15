@@ -23,6 +23,7 @@ import {
   api,
   setOnAuthError,
   type TripApiItem,
+  type TripExpenseApiItem,
   type FuelReceiptApiItem,
   type ComplianceApiResponse,
   type DriverApiItem,
@@ -31,6 +32,8 @@ import { formatINR, formatDate, formatDateTime, triggerDriverHaptic } from '../.
 import { UnifiedLogin } from '../auth/UnifiedLogin';
 import { FullMonthCalendar } from '../../components/FullMonthCalendar';
 import { AdvanceTourNotificationBanner } from '../../components/AdvanceTourNotificationBanner';
+import { ItemizedExpenseTimeline } from '../../components/ItemizedExpenseTimeline';
+import { BillingBalanceCalculator, type BillingCalculatorValues } from '../../components/BillingBalanceCalculator';
 
 export const AdminPortal: React.FC<{ onLogout?: () => void }> = ({ onLogout }) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => Boolean(api.getAdminToken()));
@@ -57,6 +60,69 @@ export const AdminPortal: React.FC<{ onLogout?: () => void }> = ({ onLogout }) =
 
   // Lightbox for Receipt Vault
   const [selectedReceiptUrl, setSelectedReceiptUrl] = useState<string | null>(null);
+
+  // Trip Billing & Expense Audit Modal
+  const [selectedTripForBilling, setSelectedTripForBilling] = useState<TripApiItem | null>(null);
+  const [selectedTripExpenses, setSelectedTripExpenses] = useState<TripExpenseApiItem[]>([]);
+  const [adminBillingValues, setAdminBillingValues] = useState<BillingCalculatorValues>({
+    billingMode: 'per_km',
+    ratePerKm: 25,
+    dayRentRate: 6000,
+    numDays: 1,
+    customTotalRent: 0,
+    startKm: 0,
+    endKm: 0,
+    advanceAmount: 0,
+    includeTollParkingInBill: true,
+    driverBata: 0,
+  });
+  const [isSavingAdminBilling, setIsSavingAdminBilling] = useState(false);
+
+  const openTripBillingModal = async (trip: TripApiItem) => {
+    setSelectedTripForBilling(trip);
+    setAdminBillingValues({
+      billingMode: trip.billing_mode || 'per_km',
+      ratePerKm: trip.rate_per_km ?? 25,
+      dayRentRate: trip.day_rent_rate ?? 6000,
+      numDays: trip.num_days ?? 1,
+      customTotalRent: trip.custom_total_rent ?? trip.cash_received_inr ?? 0,
+      startKm: trip.start_km,
+      endKm: trip.end_km ?? 0,
+      manualTotalKm: trip.manual_total_km,
+      advanceAmount: trip.advance_amount ?? 0,
+      includeTollParkingInBill: trip.include_toll_parking_in_bill ?? true,
+      driverBata: trip.driver_bata_inr ?? 0,
+    });
+    try {
+      const exps = await api.getTripExpenses(trip.id);
+      setSelectedTripExpenses(exps);
+    } catch {
+      setSelectedTripExpenses([]);
+    }
+  };
+
+  const handleSaveAdminBilling = async () => {
+    if (!selectedTripForBilling) return;
+    setIsSavingAdminBilling(true);
+    try {
+      const updated = await api.updateTripBilling(selectedTripForBilling.id, {
+        billing_mode: adminBillingValues.billingMode,
+        rate_per_km: adminBillingValues.ratePerKm,
+        day_rent_rate: adminBillingValues.dayRentRate,
+        num_days: adminBillingValues.numDays,
+        custom_total_rent: adminBillingValues.customTotalRent,
+        start_km: adminBillingValues.startKm,
+        end_km: adminBillingValues.endKm || undefined,
+        manual_total_km: adminBillingValues.manualTotalKm,
+        advance_amount: adminBillingValues.advanceAmount,
+        include_toll_parking_in_bill: adminBillingValues.includeTollParkingInBill,
+      });
+      setSelectedTripForBilling(updated);
+      setTrips((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } finally {
+      setIsSavingAdminBilling(false);
+    }
+  };
 
   // Load all admin data
   const loadAdminData = async () => {
@@ -396,15 +462,24 @@ export const AdminPortal: React.FC<{ onLogout?: () => void }> = ({ onLogout }) =
                           ₹{(trip.net_profit_inr || 0).toLocaleString()}
                         </td>
                         <td className="p-3 text-center">
-                          <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
-                              trip.status === 'COMPLETED'
-                                ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800'
-                                : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                            }`}
-                          >
-                            {trip.status === 'COMPLETED' ? 'Completed' : 'Active'}
-                          </span>
+                          <div className="flex items-center justify-center space-x-1.5">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                                trip.status === 'COMPLETED'
+                                  ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800'
+                                  : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
+                              }`}
+                            >
+                              {trip.status === 'COMPLETED' ? 'Completed' : 'Active'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => openTripBillingModal(trip)}
+                              className="px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 hover:bg-teal-700 hover:text-white text-[10px] font-mono font-bold transition"
+                            >
+                              Billing
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -479,7 +554,13 @@ export const AdminPortal: React.FC<{ onLogout?: () => void }> = ({ onLogout }) =
 
                     <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-zinc-400 pt-1 border-t border-slate-100 dark:border-zinc-800">
                       <span>Fuel: <strong className="text-amber-700 dark:text-amber-400 tabular-nums">₹{(trip.total_fuel_amount_inr || 0).toLocaleString()}</strong></span>
-                      <span>Driver: <strong className="text-slate-700 dark:text-zinc-300">@{trip.driver_username || 'senthilraja'}</strong></span>
+                      <button
+                        type="button"
+                        onClick={() => openTripBillingModal(trip)}
+                        className="px-2.5 py-1 rounded bg-teal-700 text-white font-bold text-[10px]"
+                      >
+                        Billing & Bills
+                      </button>
                     </div>
                   </div>
                 ))
@@ -813,6 +894,63 @@ export const AdminPortal: React.FC<{ onLogout?: () => void }> = ({ onLogout }) =
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {/* TRIP BILLING & EXPENSE AUDIT MODAL */}
+        {selectedTripForBilling && (
+          <div className="fixed inset-0 z-50 bg-slate-900/65 dark:bg-black/75 flex items-center justify-center p-3 md:p-6">
+            <div className="relative max-w-2xl w-full bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+              <div className="flex items-center justify-between p-4 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800">
+                <div>
+                  <div className="text-xs font-mono text-teal-700 dark:text-teal-400 uppercase font-bold">
+                    Trip Audit & Billing
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-zinc-50">
+                    {selectedTripForBilling.customer_name} • {selectedTripForBilling.destination}
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setSelectedTripForBilling(null)}
+                  className="p-2 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="p-4 overflow-y-auto space-y-4">
+                <ItemizedExpenseTimeline
+                  expenses={selectedTripExpenses.map((e) => ({
+                    client_uuid: e.client_uuid,
+                    trip_id: e.trip_id,
+                    category: e.category,
+                    amount: e.amount,
+                    liters: e.liters,
+                    note: e.note,
+                    receipt_url: e.receipt_url,
+                    logged_at: e.logged_at,
+                    created_at: e.created_at,
+                    synced: true,
+                  }))}
+                  lang="en"
+                  onDelete={async (uuid) => {
+                    await api.deleteTripExpense(selectedTripForBilling.id, uuid);
+                    setSelectedTripExpenses((prev) => prev.filter((x) => x.client_uuid !== uuid));
+                  }}
+                />
+                <BillingBalanceCalculator
+                  values={adminBillingValues}
+                  totalDiesel={selectedTripForBilling.total_diesel ?? selectedTripForBilling.total_fuel_amount_inr ?? 0}
+                  totalToll={selectedTripForBilling.total_toll ?? selectedTripForBilling.toll_amount_inr ?? 0}
+                  totalParking={selectedTripForBilling.total_parking ?? selectedTripForBilling.parking_amount_inr ?? 0}
+                  totalOther={selectedTripForBilling.total_other_expenses ?? selectedTripForBilling.other_expenses_inr ?? 0}
+                  lang="en"
+                  showNetProfit={true}
+                  onChange={setAdminBillingValues}
+                  onSave={handleSaveAdminBilling}
+                  isSaving={isSavingAdminBilling}
+                />
+              </div>
+            </div>
           </div>
         )}
 

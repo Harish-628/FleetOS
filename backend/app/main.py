@@ -7,7 +7,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.auth import router as auth_router
-from app.api.v1.calendar import router as calendar_router
+from app.api.v1.calendar import bookings_router, router as calendar_router
 from app.api.v1.compliance import router as compliance_router
 from app.api.v1.fuel import router as fuel_router
 from app.api.v1.sync import router as sync_router
@@ -32,6 +32,18 @@ async def lifespan(app: FastAPI):
             await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS rto_amount_inr FLOAT DEFAULT 0.0;"))
             await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS parking_amount_inr FLOAT DEFAULT 0.0;"))
             await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS other_expenses_inr FLOAT DEFAULT 0.0;"))
+            await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS billing_mode VARCHAR(30) DEFAULT 'per_km';"))
+            await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS rate_per_km FLOAT DEFAULT 25.0;"))
+            await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS day_rent_rate FLOAT DEFAULT 6000.0;"))
+            await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS num_days FLOAT DEFAULT 1.0;"))
+            await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS custom_total_rent FLOAT;"))
+            await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS include_toll_parking_in_bill BOOLEAN DEFAULT TRUE;"))
+            await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS advance_amount FLOAT DEFAULT 0.0;"))
+            await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS manual_total_km FLOAT;"))
+            await conn.execute(text("ALTER TABLE trips ADD COLUMN IF NOT EXISTS booking_id VARCHAR(36);"))
+            await conn.execute(text("ALTER TABLE booking_calendar_events ADD COLUMN IF NOT EXISTS billing_mode VARCHAR(30) DEFAULT 'per_km';"))
+            await conn.execute(text("ALTER TABLE booking_calendar_events ADD COLUMN IF NOT EXISTS agreed_rate FLOAT DEFAULT 25.0;"))
+            await conn.execute(text("ALTER TABLE booking_calendar_events ADD COLUMN IF NOT EXISTS advance_amount FLOAT DEFAULT 0.0;"))
         except Exception:
             pass
 
@@ -98,7 +110,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Driver-Key", "Accept", "Origin", "X-Requested-With"],
 )
 
@@ -114,6 +126,7 @@ app.include_router(trips_router, prefix=settings.API_V1_STR)
 app.include_router(fuel_router, prefix=settings.API_V1_STR)
 app.include_router(compliance_router, prefix=settings.API_V1_STR)
 app.include_router(calendar_router, prefix=settings.API_V1_STR)
+app.include_router(bookings_router, prefix=settings.API_V1_STR)
 app.include_router(uploads_router, prefix=settings.API_V1_STR)
 
 

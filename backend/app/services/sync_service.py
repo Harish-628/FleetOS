@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.models.fuel import FuelReceipt
 from app.models.sync_event import SyncEventLog
 from app.models.trip import Trip
+from app.models.trip_expense import TripExpense
 from app.schemas.sync import (
     SyncBatchRequest,
     SyncBatchResponse,
@@ -71,6 +72,8 @@ class SyncService:
                     res = await cls._handle_trip_start(db, event)
                 elif event.event_type == "FUEL_LOG":
                     res = await cls._handle_fuel_log(db, event)
+                elif event.event_type == "EXPENSE_LOG":
+                    res = await cls._handle_expense_log(db, event)
                 elif event.event_type == "TRIP_END":
                     res = await cls._handle_trip_end(db, event)
                 else:
@@ -154,8 +157,16 @@ class SyncService:
             customer_name=customer_name,
             destination=destination,
             calendar_event_id=p.get("calendar_event_id"),
+            booking_id=p.get("booking_id"),
             driver_username=p.get("driver_username"),
             start_km=start_km,
+            billing_mode=p.get("billing_mode", "per_km"),
+            rate_per_km=float(p.get("rate_per_km", 25.0)),
+            day_rent_rate=float(p.get("day_rent_rate", 6000.0)),
+            num_days=float(p.get("num_days", 1.0)),
+            custom_total_rent=float(p["custom_total_rent"]) if p.get("custom_total_rent") is not None else None,
+            include_toll_parking_in_bill=bool(p.get("include_toll_parking_in_bill", True)),
+            advance_amount=float(p.get("advance_amount", 0.0)),
             status="IN_PROGRESS",
             start_time=event.recorded_at,
         )
@@ -236,6 +247,76 @@ class SyncService:
         )
 
     @classmethod
+    async def _handle_expense_log(cls, db: AsyncSession, event: SyncEventItem) -> SyncEventResult:
+        p = event.payload
+        trip_ref = p.get("trip_id")
+        category = str(p.get("category", "other")).lower()
+        if category not in ("diesel", "toll", "parking", "other"):
+            category = "other"
+        amount = float(p.get("amount", 0.0))
+        if amount <= 0:
+            return SyncEventResult(
+                client_event_id=event.client_event_id,
+                status="rejected",
+                entity_type="trip_expense",
+                message="Expense amount must be greater than zero",
+            )
+
+        liters = float(p["liters"]) if p.get("liters") is not None else None
+        note = str(p.get("note"))[:255] if p.get("note") else None
+        receipt_url = p.get("receipt_url")
+
+        trip_stmt = select(Trip).where((Trip.id == trip_ref) | (Trip.client_event_id == trip_ref))
+        trip_res = await db.execute(trip_stmt)
+        trip = trip_res.scalars().first()
+        if not trip:
+            latest_trip_stmt = select(Trip).where(Trip.status == "IN_PROGRESS").order_by(Trip.created_at.desc()).limit(1)
+            lt_res = await db.execute(latest_trip_stmt)
+            trip = lt_res.scalars().first()
+
+        if not trip:
+            return SyncEventResult(
+                client_event_id=event.client_event_id,
+                status="rejected",
+                entity_type="trip_expense",
+                message=f"Trip reference {trip_ref} not found",
+            )
+
+        existing = await db.execute(
+            select(TripExpense).where(TripExpense.client_uuid == event.client_event_id)
+        )
+        found = existing.scalars().first()
+        if found:
+            return SyncEventResult(
+                client_event_id=event.client_event_id,
+                status="deduplicated",
+                entity_type="trip_expense",
+                server_id=found.id,
+                message="Expense already logged",
+            )
+
+        new_exp = TripExpense(
+            trip_id=trip.id,
+            client_uuid=event.client_event_id,
+            category=category,
+            amount=amount,
+            liters=liters if category == "diesel" else None,
+            note=note,
+            receipt_url=receipt_url,
+            logged_at=event.recorded_at,
+        )
+        db.add(new_exp)
+        await db.flush()
+
+        return SyncEventResult(
+            client_event_id=event.client_event_id,
+            status="processed",
+            entity_type="trip_expense",
+            server_id=new_exp.id,
+            message="Expense logged and linked",
+        )
+
+    @classmethod
     async def _handle_trip_end(cls, db: AsyncSession, event: SyncEventItem) -> SyncEventResult:
         p = event.payload
         trip_ref = p.get("trip_id")
@@ -299,6 +380,22 @@ class SyncService:
         trip.other_expenses_inr = other_expenses_inr
         trip.tolls_and_extras_inr = effective_tolls_extras
         trip.driver_bata_inr = effective_bata
+        if p.get("billing_mode") is not None:
+            trip.billing_mode = str(p["billing_mode"])
+        if p.get("rate_per_km") is not None:
+            trip.rate_per_km = float(p["rate_per_km"])
+        if p.get("day_rent_rate") is not None:
+            trip.day_rent_rate = float(p["day_rent_rate"])
+        if p.get("num_days") is not None:
+            trip.num_days = float(p["num_days"])
+        if p.get("custom_total_rent") is not None:
+            trip.custom_total_rent = float(p["custom_total_rent"])
+        if p.get("include_toll_parking_in_bill") is not None:
+            trip.include_toll_parking_in_bill = bool(p["include_toll_parking_in_bill"])
+        if p.get("advance_amount") is not None:
+            trip.advance_amount = float(p["advance_amount"])
+        if p.get("manual_total_km") is not None:
+            trip.manual_total_km = float(p["manual_total_km"])
         trip.status = "COMPLETED"
         trip.end_time = event.recorded_at
 

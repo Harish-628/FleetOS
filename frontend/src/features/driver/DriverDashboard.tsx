@@ -17,15 +17,18 @@ import {
   ChevronRight,
   Calendar,
 } from 'lucide-react';
-import { db, type LocalTrip, type LocalFuelReceipt, type LocalCalendarSlot } from '../../db/fleet_db';
+import { db, type LocalTrip, type LocalFuelReceipt, type LocalCalendarSlot, type LocalTripExpense } from '../../db/fleet_db';
 import { syncEngine } from '../../services/syncEngine';
 import { generateUUID } from '../../lib/uuid';
 import { compressReceiptImage, type CompressedImageResult } from '../../lib/imageCompressor';
 import { triggerDriverHaptic } from '../../lib/formatters';
-import { api, type DriverSession } from '../../lib/api';
+import { api, type DriverSession, type CalendarEventItem } from '../../lib/api';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { VoiceInputField } from '../../components/VoiceInputField';
 import { FullMonthCalendar } from '../../components/FullMonthCalendar';
+import { FloatingExpenseLogger } from '../../components/FloatingExpenseLogger';
+import { ItemizedExpenseTimeline } from '../../components/ItemizedExpenseTimeline';
+import { BillingBalanceCalculator, type BillingCalculatorValues } from '../../components/BillingBalanceCalculator';
 import { UnifiedLogin } from '../auth/UnifiedLogin';
 import { AdvanceTourNotificationBanner } from '../../components/AdvanceTourNotificationBanner';
 
@@ -39,6 +42,20 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
   // Active trip state from IndexedDB
   const [activeTrip, setActiveTrip] = useState<LocalTrip | null>(null);
   const [fuelReceipts, setFuelReceipts] = useState<LocalFuelReceipt[]>([]);
+  const [tripExpenses, setTripExpenses] = useState<LocalTripExpense[]>([]);
+  const [billingValues, setBillingValues] = useState<BillingCalculatorValues>({
+    billingMode: 'per_km',
+    ratePerKm: 25,
+    dayRentRate: 6000,
+    numDays: 1,
+    customTotalRent: 0,
+    startKm: 0,
+    endKm: 0,
+    advanceAmount: 0,
+    includeTollParkingInBill: true,
+    driverBata: 0,
+  });
+  const [isSavingBilling, setIsSavingBilling] = useState(false);
 
   // Workflow Phase Accordions
   const [activeWorkflowStep, setActiveWorkflowStep] = useState<1 | 2 | 3>(1);
@@ -89,10 +106,32 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
           .equals(trip.client_event_id)
           .toArray();
         setFuelReceipts(receipts);
+
+        const exps = await db.trip_expenses
+          .where('trip_id')
+          .equals(trip.client_event_id)
+          .reverse()
+          .sortBy('logged_at');
+        setTripExpenses(exps.reverse());
+
+        setBillingValues({
+          billingMode: trip.billing_mode || 'per_km',
+          ratePerKm: trip.rate_per_km ?? 25,
+          dayRentRate: trip.day_rent_rate ?? 6000,
+          numDays: trip.num_days ?? 1,
+          customTotalRent: trip.custom_total_rent ?? 0,
+          startKm: trip.start_km,
+          endKm: trip.end_km ?? 0,
+          manualTotalKm: trip.manual_total_km,
+          advanceAmount: trip.advance_amount ?? 0,
+          includeTollParkingInBill: trip.include_toll_parking_in_bill ?? true,
+          driverBata: trip.driver_bata_inr ?? 0,
+        });
       } else {
         setActiveTrip(null);
         setActiveWorkflowStep(1);
         setFuelReceipts([]);
+        setTripExpenses([]);
       }
     } catch (err) {
       console.error('Error reading Dexie trip:', err);
@@ -224,6 +263,118 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
     );
 
     await loadLocalActiveTrip();
+  };
+
+  const handleStartTripFromBooking = async (booking: CalendarEventItem) => {
+    triggerDriverHaptic([60, 40]);
+    const clientEventId = generateUUID();
+    const recordedAt = new Date().toISOString();
+    const isOwner = Boolean(driverSession?.is_owner_driver ?? (driverSession?.username === 'senthilraja'));
+    const bMode = booking.billing_mode || 'per_km';
+    const rateVal = booking.agreed_rate ?? 25;
+    const advVal = booking.advance_amount ?? 0;
+    const sDt = new Date(booking.start_time);
+    const eDt = new Date(booking.end_time);
+    const days = Math.max(1, Math.round((eDt.getTime() - sDt.getTime()) / (24 * 60 * 60 * 1000)) + 1);
+
+    const newTrip: LocalTrip = {
+      client_event_id: clientEventId,
+      vehicle_id: 'BUS-14-23STR',
+      customer_name: booking.customer_name,
+      destination: booking.destination || booking.title,
+      calendar_event_id: booking.google_calendar_event_id || booking.id,
+      booking_id: booking.id,
+      driver_username: driverSession?.username || 'senthilraja',
+      is_owner_driver: isOwner,
+      driver_bata_inr: 0,
+      start_km: Number(startKm || 142380),
+      billing_mode: bMode,
+      rate_per_km: bMode === 'per_km' ? rateVal : 25,
+      day_rent_rate: bMode === 'day_rent' ? rateVal : 6000,
+      num_days: days,
+      custom_total_rent: bMode === 'custom_package' ? rateVal : undefined,
+      include_toll_parking_in_bill: true,
+      advance_amount: advVal,
+      cash_received_inr: 0,
+      tolls_and_extras_inr: 0,
+      status: 'IN_PROGRESS',
+      start_time: recordedAt,
+      created_at: recordedAt,
+      synced: false,
+    };
+
+    await db.trips.add(newTrip);
+    await syncEngine.queueEvent(
+      'TRIP_START',
+      clientEventId,
+      {
+        customer_name: newTrip.customer_name,
+        destination: newTrip.destination,
+        start_km: newTrip.start_km,
+        vehicle_id: 'BUS-14-23STR',
+        calendar_event_id: newTrip.calendar_event_id,
+        booking_id: newTrip.booking_id,
+        driver_username: newTrip.driver_username,
+        is_owner_driver: isOwner,
+        billing_mode: newTrip.billing_mode,
+        rate_per_km: newTrip.rate_per_km,
+        day_rent_rate: newTrip.day_rent_rate,
+        num_days: newTrip.num_days,
+        custom_total_rent: newTrip.custom_total_rent,
+        include_toll_parking_in_bill: true,
+        advance_amount: newTrip.advance_amount,
+      },
+      recordedAt
+    );
+
+    setIsMonthCalendarOpen(false);
+    await loadLocalActiveTrip();
+  };
+
+  const handleDeleteTripExpense = async (clientUuid: string) => {
+    if (!activeTrip) return;
+    await db.trip_expenses.where('client_uuid').equals(clientUuid).delete();
+    await db.sync_queue.where('client_event_id').equals(clientUuid).delete();
+    if (navigator.onLine) {
+      api.deleteTripExpense(activeTrip.client_event_id, clientUuid).catch(() => {});
+    }
+    await loadLocalActiveTrip();
+  };
+
+  const handleSaveDriverBilling = async () => {
+    if (!activeTrip || !activeTrip.id) return;
+    setIsSavingBilling(true);
+    try {
+      await db.trips.update(activeTrip.id, {
+        billing_mode: billingValues.billingMode,
+        rate_per_km: billingValues.ratePerKm,
+        day_rent_rate: billingValues.dayRentRate,
+        num_days: billingValues.numDays,
+        custom_total_rent: billingValues.customTotalRent,
+        start_km: billingValues.startKm,
+        end_km: billingValues.endKm || undefined,
+        manual_total_km: billingValues.manualTotalKm,
+        advance_amount: billingValues.advanceAmount,
+        include_toll_parking_in_bill: billingValues.includeTollParkingInBill,
+      });
+      if (navigator.onLine) {
+        await api.updateTripBilling(activeTrip.client_event_id, {
+          billing_mode: billingValues.billingMode,
+          rate_per_km: billingValues.ratePerKm,
+          day_rent_rate: billingValues.dayRentRate,
+          num_days: billingValues.numDays,
+          custom_total_rent: billingValues.customTotalRent,
+          start_km: billingValues.startKm,
+          end_km: billingValues.endKm || undefined,
+          manual_total_km: billingValues.manualTotalKm,
+          advance_amount: billingValues.advanceAmount,
+          include_toll_parking_in_bill: billingValues.includeTollParkingInBill,
+        }).catch(() => {});
+      }
+      await loadLocalActiveTrip();
+    } finally {
+      setIsSavingBilling(false);
+    }
   };
 
   // Phase 2: Handle Native Mobile Camera Receipt Capture & Compression
@@ -1089,6 +1240,32 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
           )}
         </div>
       </div>
+
+      {/* Active Trip Itemized Expenses & Live Billing Calculator */}
+      {activeTrip && (
+        <div className="space-y-4">
+          <ItemizedExpenseTimeline
+            expenses={tripExpenses}
+            lang={language}
+            onDelete={handleDeleteTripExpense}
+          />
+          <BillingBalanceCalculator
+            values={billingValues}
+            totalDiesel={
+              tripExpenses.filter((e) => e.category === 'diesel').reduce((s, e) => s + e.amount, 0) +
+              fuelReceipts.reduce((s, r) => s + r.amount_inr, 0)
+            }
+            totalToll={tripExpenses.filter((e) => e.category === 'toll').reduce((s, e) => s + e.amount, 0)}
+            totalParking={tripExpenses.filter((e) => e.category === 'parking').reduce((s, e) => s + e.amount, 0)}
+            totalOther={tripExpenses.filter((e) => e.category === 'other').reduce((s, e) => s + e.amount, 0)}
+            lang={language}
+            showNetProfit={false}
+            onChange={setBillingValues}
+            onSave={handleSaveDriverBilling}
+            isSaving={isSavingBilling}
+          />
+        </div>
+      )}
     </div>
 
     {/* Right Telemetry HUD & Status Sidebar (4 cols on desktop, sticky) */}
@@ -1168,9 +1345,22 @@ export const DriverDashboard: React.FC<{ onLogout?: () => void }> = ({ onLogout 
       {isMonthCalendarOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-900/60 dark:bg-black/75">
           <div className="w-full max-w-4xl max-h-[92vh] flex flex-col">
-            <FullMonthCalendar isModal onClose={() => setIsMonthCalendarOpen(false)} />
+            <FullMonthCalendar
+              isModal
+              onClose={() => setIsMonthCalendarOpen(false)}
+              onStartTripFromBooking={handleStartTripFromBooking}
+            />
           </div>
         </div>
+      )}
+
+      {/* 1-Tap Floating Voice Expense Logger & Quick Add (+) */}
+      {activeTrip && (
+        <FloatingExpenseLogger
+          tripId={activeTrip.client_event_id}
+          lang={language}
+          onExpenseChanged={loadLocalActiveTrip}
+        />
       )}
     </div>
   );

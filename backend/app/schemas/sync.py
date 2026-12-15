@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 class SyncEventItem(BaseModel):
     client_event_id: str = Field(..., description="Unique client UUIDv4")
-    event_type: Literal["TRIP_START", "FUEL_LOG", "TRIP_END"] = Field(..., description="Type of event")
+    event_type: Literal["TRIP_START", "FUEL_LOG", "TRIP_END", "EXPENSE_LOG"] = Field(..., description="Type of event")
     recorded_at: datetime = Field(..., description="ISO-8601 timestamp recorded by client")
     payload: dict[str, Any] = Field(..., description="Event payload matching event type")
 
