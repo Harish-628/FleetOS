@@ -311,7 +311,7 @@ export const translations: Record<Language, Translations> = {
     hiredDriverBadge: 'Hired Driver',
     driverBataLabel: 'Driver Bata Allowance (₹ INR)',
     driverBataPlaceholder: 'e.g. 1200',
-    driverBataOwnerZero: 'Owner-Driver Bata is ₹0 (enforced by FleetOS)',
+    driverBataOwnerZero: 'Owner-Driver Bata is ₹0',
     switchAccount: 'Switch Driver Account',
     invalidDriverCredentials: 'Invalid driver username or password',
 
@@ -496,7 +496,7 @@ export const translations: Record<Language, Translations> = {
     hiredDriverBadge: 'வாடகை ஓட்டுநர்',
     driverBataLabel: 'ஓட்டுநர் படி / பேட்டா (₹ ரூபாய்)',
     driverBataPlaceholder: 'எ.கா: 1200',
-    driverBataOwnerZero: 'உரிமையாளர் ஓட்டுநருக்கு படி ₹0 (FleetOS விதி)',
+    driverBataOwnerZero: 'உரிமையாளர் ஓட்டுநருக்கு படி ₹0',
     switchAccount: 'கணக்கை மாற்றவும்',
     invalidDriverCredentials: 'தவறான பயனர் பெயர் அல்லது கடவுச்சொல்',
 

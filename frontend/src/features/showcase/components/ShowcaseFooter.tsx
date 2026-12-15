@@ -123,7 +123,7 @@ export const ShowcaseFooter: React.FC<ShowcaseFooterProps> = ({
             title="Internal Fleet Operations Login"
           >
             <Shield className="w-3 h-3" />
-            <span>{lang === 'ta' ? 'ஓட்டுநர் / நிர்வாகி உள்நுழைவு' : 'FleetOS Crew Portal'}</span>
+            <span>{lang === 'ta' ? 'ஓட்டுநர் / நிர்வாகி உள்நுழைவு' : 'Crew Portal'}</span>
           </button>
         </div>
       </div>

@@ -141,7 +141,7 @@ export const LaunchShowcase: React.FC<LaunchShowcaseProps> = ({
               type="button"
               onClick={onOpenCrewLogin}
               className="hidden md:inline-flex items-center space-x-1 text-[11px] font-mono opacity-60 hover:opacity-100 transition px-2 py-1"
-              title="FleetOS Crew Login"
+              title="Vinoth Travels Crew Login"
             >
               <Shield className="w-3 h-3" />
               <span>Crew Login</span>

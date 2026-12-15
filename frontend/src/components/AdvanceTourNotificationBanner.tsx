@@ -39,7 +39,7 @@ export const AdvanceTourNotificationBanner: React.FC = () => {
         const sessionKey = `fleetos_notified_${topAlert.id}_${topAlert.days_until_tour}`;
         if (!sessionStorage.getItem(sessionKey)) {
           sessionStorage.setItem(sessionKey, 'true');
-          new Notification('FleetOS 23-Seater Tour Reminder 🔔', {
+          new Notification('Vinoth Travels 23-Seater Tour Reminder 🔔', {
             body: `${daysLabel}\nCustomer: ${topAlert.customer_name}\nRoute: ${topAlert.destination}`,
             icon: '/vite.svg',
           });
